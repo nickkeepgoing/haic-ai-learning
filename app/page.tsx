@@ -1,95 +1,67 @@
 import Link from "next/link";
-import { EXAM_DATE, TOPICS } from "@/data/courses";
+import { EXAM_DATE, LEVELS, TOPICS } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
+import { avatarUrl } from "@/lib/avatar";
 import { getProgress } from "@/lib/store";
-import { ALL_LESSONS, continueLesson, daysLeft, doneCount, fmtDate, lengthLabel, lessonsOf, thumbUrl, topicNo } from "@/lib/content";
-import { Dots } from "@/components/Dots";
+import { ALL_LESSONS, continueLesson, daysLeft, doneCount, ENGLISH, fmtDate, lengthLabel, thumbUrl, topicNo } from "@/lib/content";
+import { Avatar } from "@/components/Avatar";
 import { ImportBanner } from "@/components/ImportBanner";
-import { LessonRow } from "@/components/LessonRow";
+import { EnglishCard } from "@/components/LessonCard";
+import { LessonGrid } from "@/components/LessonGrid";
+import { Progress } from "@/components/Progress";
 import { Thumb } from "@/components/Thumb";
-import { TopicArt } from "@/components/TopicArt";
-import { TopicBar } from "@/components/TopicBar";
-import { IconChevronDown, IconPlay } from "@/components/Icons";
+import { IconPlay } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const user = await requirePageUser();
-  const prog = await getProgress(user.id);
+  const [prog, avatar] = await Promise.all([getProgress(user.id), avatarUrl(user.id)]);
   const next = continueLesson(prog, user.level, user.lastLesson);
   const days = daysLeft();
   const fresh = !Object.keys(prog).length;
-  const isDone = (id: (typeof TOPICS)[number]["id"]) => doneCount(prog, lessonsOf(id)) === lessonsOf(id).length;
   const hero = next ?? ALL_LESSONS[ALL_LESSONS.length - 1];
+  const action = !next ? "ซ้อมอีกรอบ" : fresh ? "เริ่มเรียน" : "เรียนต่อ";
+  // คลิปอังกฤษของหัวข้อที่กำลังเรียนมาก่อน
+  const english = [...ENGLISH].sort((a, b) => Number(b.topic === hero.topic) - Number(a.topic === hero.topic)).slice(0, 4);
 
   return (
-    <>
-      <section className="hero">
-        <div className="wrap"><div className="hero-card">
-          <div className="hero-main">
-            <div>
-              <p className="lead">{next ? `${fresh ? "เริ่มบทแรก" : "เรียนต่อ"} ในหัวข้อ ${TOPICS[topicNo(hero.topic) - 1].name}` : `เรียนครบทั้ง ${ALL_LESSONS.length} บทแล้ว`}</p>
-              <h1>{next ? hero.name : "พร้อมลงแข่ง"}</h1>
-              <p className="lead">{next ? hero.title : "ซ้อมโจทย์เก่าแบบจับเวลาอีกรอบกับทีม"}</p>
-              <Link href={`/lessons/${hero.id}`} className="btn btn-primary btn-xl"><IconPlay /> {!next ? "ซ้อมอีกรอบ" : fresh ? "เริ่มเรียน" : "เรียนต่อ"}</Link>
-            </div>
-            <Link href={`/lessons/${hero.id}`} tabIndex={-1} aria-hidden="true" className="hero-cover">
-              <Thumb src={thumbUrl(hero)} topic={hero.topic} time={lengthLabel(hero)} play eager big />
-            </Link>
-          </div>
-          <div className="hero-foot">
-            <div>
-              <Dots lessons={ALL_LESSONS} prog={prog} now={next?.id} size="lg" grouped />
-              <p>เรียนจบ {doneCount(prog)} จาก {ALL_LESSONS.length} บท</p>
-            </div>
-            <p className="countdown">
-              {days > 0 && <b>{days}</b>}
-              <span>{days > 0 ? "วันถึงวันคัดเลือก" : "ถึงวันคัดเลือกแล้ว"}<br />{fmtDate(EXAM_DATE + 1)}</span>
-            </p>
-          </div>
-        </div></div>
+    <div className="wrap home">
+      <header className="welcome">
+        <Avatar nick={user.nick} url={avatar} size="lg" />
+        <div>
+          <h1>สวัสดี {user.nick}</h1>
+          <p className="sub">{LEVELS[user.level].label} · <Link href="/me">แก้ไขโปรไฟล์</Link></p>
+        </div>
+        <p className="countdown">{days > 0 ? <>อีก <b>{days}</b> วันถึงวันคัดเลือก</> : "ถึงวันคัดเลือกแล้ว"}<small>{fmtDate(EXAM_DATE + 1)}</small></p>
+      </header>
+
+      <ImportBanner userId={user.id} />
+
+      <section aria-labelledby="next-h">
+        <h2 id="next-h">{!next ? "เรียนครบทุกบทแล้ว" : fresh ? "เริ่มเรียนบทแรก" : "เรียนต่อจากเดิม"}</h2>
+        <Link href={`/lessons/${hero.id}`} className="resume">
+          <Thumb src={thumbUrl(hero)} topic={hero.topic} time={lengthLabel(hero)} play eager big />
+          <span className="resume-text">
+            <span className="card-by">{TOPICS[topicNo(hero.topic) - 1].name}</span>
+            <b>{hero.n}. {hero.name}</b>
+            <span className="sub">{hero.title}</span>
+            <span className="btn btn-primary btn-lg"><IconPlay /> {action}</span>
+            <Progress done={doneCount(prog)} total={ALL_LESSONS.length} />
+          </span>
+        </Link>
       </section>
 
-      <div className="wrap"><ImportBanner userId={user.id} /></div>
-      <TopicBar items={TOPICS.map((t, i) => ({ id: t.id, no: i + 1, name: t.short, done: isDone(t.id) }))} />
+      <section aria-labelledby="all-h">
+        <h2 id="all-h">บทเรียนทั้งหมด</h2>
+        <p className="sub">เรียนตามลำดับเลข 1 ถึง {ALL_LESSONS.length} หรือเลือกเฉพาะหัวข้อที่สนใจ</p>
+        <LessonGrid prog={prog} level={user.level} now={next?.id} />
+      </section>
 
-      {TOPICS.map((t, i) => {
-        const lessons = lessonsOf(t.id);
-        const now = next?.topic === t.id;
-        const rows = (
-          <ul className="rows">{lessons.map((l) => <LessonRow key={l.id} l={l} prog={prog} level={user.level} now={l.id === next?.id} />)}</ul>
-        );
-        if (isDone(t.id) && !now)
-          return (
-            <section key={t.id} id={t.id} className={`topic is-done${i % 2 ? " tint" : ""}`}>
-              <details className="wrap">
-                <summary>
-                  <span className="topic-num">{i + 1}</span>
-                  <h2>{t.name}</h2>
-                  <Dots lessons={lessons} prog={prog} />
-                  <span className="done-text">เรียนจบแล้ว</span>
-                  <IconChevronDown />
-                </summary>
-                {rows}
-              </details>
-            </section>
-          );
-        return (
-          <section key={t.id} id={t.id} className={`topic${now ? " is-current" : i % 2 ? " tint" : ""}`}>
-            <div className="wrap topic-in">
-              <div className="topic-head">
-                <h2><span className="topic-num">{i + 1}</span> {t.name}</h2>
-                <p className="lead">{t.can}</p>
-                <TopicArt id={t.id} />
-              </div>
-              <div>
-                <p className="topic-dots">{now && <b>คุณอยู่ที่หัวข้อนี้</b>}<Dots lessons={lessons} prog={prog} now={next?.id} /></p>
-                {rows}
-              </div>
-            </div>
-          </section>
-        );
-      })}
-    </>
+      <section aria-labelledby="en-h">
+        <div className="head-row"><h2 id="en-h">คอร์สอังกฤษแนะนำ</h2><Link href="/english">ดูทั้งหมด {ENGLISH.length} รายการ</Link></div>
+        <ul className="cards">{english.map((e) => <EnglishCard key={e.key} e={e} />)}</ul>
+      </section>
+    </div>
   );
 }

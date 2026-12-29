@@ -3,7 +3,7 @@ import { requirePageUser } from "@/lib/page";
 import { avatarUrl } from "@/lib/avatar";
 import { getProgress } from "@/lib/store";
 import { ALL_LESSONS, doneCount } from "@/lib/content";
-import { Dots } from "@/components/Dots";
+import { Progress } from "@/components/Progress";
 import { AvatarEditor } from "@/components/AvatarEditor";
 import { MeForm } from "@/components/MeForm";
 
@@ -18,8 +18,7 @@ export default async function MePage() {
       <header className="page-hero">
         <div className="wrap">
           <h1>{user.nick}</h1>
-          <Dots lessons={ALL_LESSONS} prog={prog} size="lg" grouped />
-          <p className="lead">เรียนจบ {doneCount(prog)} จาก {ALL_LESSONS.length} บท</p>
+          <Progress done={doneCount(prog)} total={ALL_LESSONS.length} />
         </div>
       </header>
       <div className="wrap page-body">

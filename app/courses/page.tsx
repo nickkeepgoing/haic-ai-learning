@@ -15,13 +15,11 @@ export default async function CoursesPage() {
     <>
       <header className="page-hero">
         <div className="wrap">
-          <h1>ตารางเรียน</h1>
+          <h1>คอร์สทั้งหมด</h1>
           <p className="lead">{COURSES.length} คอร์ส {ALL_LESSONS.length} บท เรียงตามช่วงเวลาจนถึงวันคัดเลือก</p>
         </div>
       </header>
-      <ol className="courses">
-        {COURSES.map((c, i) => <li key={c.id} className={i % 2 ? "tint" : undefined}><div className="wrap"><CourseCard c={c} prog={prog} /></div></li>)}
-      </ol>
+      <div className="wrap page-body"><ol className="cards">{COURSES.map((c, i) => <CourseCard key={c.id} c={c} no={i + 1} prog={prog} />)}</ol></div>
     </>
   );
 }
