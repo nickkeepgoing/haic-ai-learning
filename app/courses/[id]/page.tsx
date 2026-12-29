@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
-import { courseBy, doneCount, fmtDateTime, fmtMins, getCourse, isSkippable, parseVideo, percent, statusOf, STATUS_LABEL, thumbUrl } from "@/lib/content";
-import { Thumb } from "@/components/Thumb";
-import { IconCheck, IconChevronRight } from "@/components/Icons";
+import { ALL_LESSONS, courseBy, doneCount, getCourse, isSkippable, statusOf, topicNo, topicsOf } from "@/lib/content";
+import { CourseArt } from "@/components/CourseCard";
+import { Dots } from "@/components/Dots";
+import { LessonRow } from "@/components/LessonRow";
+import { IconChevronRight, IconPlay } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
@@ -18,70 +20,45 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   if (!course) notFound();
   const user = await requirePageUser();
   const prog = await getProgress(user.id);
-  const pct = percent(prog, course.lessons);
-  const done = doneCount(prog, course.lessons);
-  const next = course.lessons.find((l) => statusOf(prog[l.id]) !== "done" && !isSkippable(l, user.level, prog[l.id]))
-    ?? course.lessons.find((l) => statusOf(prog[l.id]) !== "done") ?? course.lessons[0];
-  const started = course.lessons.some((l) => statusOf(prog[l.id]) !== "new");
-  const langs = [...new Set(course.lessons.filter((l) => parseVideo(l)).map((l) => l.lang))].join(", ");
+  const lessons = ALL_LESSONS.filter((l) => l.course.id === course.id);
+  const done = doneCount(prog, lessons);
+  const next = lessons.find((l) => statusOf(prog[l.id]) !== "done" && !isSkippable(l, user.level, prog[l.id]))
+    ?? lessons.find((l) => statusOf(prog[l.id]) !== "done") ?? lessons[0];
+  const started = lessons.some((l) => statusOf(prog[l.id]) !== "new");
+  const all = done === lessons.length;
 
   return (
-    <div className="course-page">
-      <header className="course-band">
-        <nav className="crumbs" aria-label="ตำแหน่งหน้า">
-          <Link href="/courses">คอร์ส</Link>
-          <IconChevronRight />
-          <span aria-current="page">{course.name}</span>
-        </nav>
-        <h1>{course.name}</h1>
-        <p className="course-desc">{course.summary}</p>
-        <p>ผู้สอนในคลิป: {courseBy(course)}</p>
-      </header>
-
-      <aside className="buy" aria-label="เริ่มเรียนคอร์สนี้">
-        <Thumb src={thumbUrl(course.lessons[0])} label={course.name} practice={!parseVideo(course.lessons[0])} eager />
-        <div className="buy-body">
-          <div className="prog">
-            <div className={`bar${pct === 100 ? " is-done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="ความคืบหน้าคอร์สนี้"><span style={{ width: `${pct}%` }} /></div>
-            <span>เรียนจบ {done} จาก {course.lessons.length} บท</span>
+    <>
+      <header className="page-hero course-hero violet">
+        <div className="wrap">
+          <div>
+            <nav className="crumbs" aria-label="ตำแหน่งหน้า">
+              <Link href="/courses">คอร์ส</Link>
+              <IconChevronRight />
+              <span aria-current="page">{course.dates}</span>
+            </nav>
+            <h1>{course.name}</h1>
+            <p className="lead">{course.summary}</p>
+            <div className="course-go">
+              <Link className="btn btn-primary btn-xl" href={`/lessons/${next.id}`}><IconPlay /> {all ? "ทบทวนอีกครั้ง" : started ? "เรียนต่อ" : "เริ่มเรียน"}</Link>
+              <span><Dots lessons={lessons} prog={prog} now={all ? undefined : next.id} /><small>เรียนจบ {done} จาก {lessons.length} บท</small></span>
+            </div>
           </div>
-          <Link className="btn btn-primary btn-lg btn-block" href={`/lessons/${next.id}`}>{pct === 100 ? "ทบทวนอีกครั้ง" : started ? "เรียนต่อ" : "เริ่มเรียน"}</Link>
-          <dl className="spec">
-            <div><dt>ช่วงเรียน</dt><dd>{course.dates}</dd></div>
-            <div><dt>จำนวน</dt><dd>{course.lessons.length} บทเรียน</dd></div>
-            {langs && <div><dt>ภาษา</dt><dd>{langs}</dd></div>}
-          </dl>
+          <CourseArt c={course} />
         </div>
-      </aside>
-
-      <div className="course-main">
-        <section className="learn">
-          <h2>สิ่งที่จะได้ลงมือทำ</h2>
-          <ul>{course.lessons.map((l) => <li key={l.id}><IconCheck />{l.todo}</li>)}</ul>
+      </header>
+      {topicsOf(course).map((t, i) => (
+        <section key={t.id} className={`course-topic${i % 2 ? " tint" : ""}`}>
+          <div className="wrap">
+            <h2><span className="topic-num">{topicNo(t.id)}</span> {t.name}</h2>
+            <p className="lead">{t.can}</p>
+            <ol className="rows">
+              {lessons.filter((l) => l.topic === t.id).map((l) => <LessonRow key={l.id} l={l} prog={prog} level={user.level} now={!all && l.id === next.id} todo />)}
+            </ol>
+          </div>
         </section>
-        <h2 className="list-title">เนื้อหาในคอร์ส</h2>
-        <ol className="curriculum">
-          {course.lessons.map((l, i) => {
-            const p = prog[l.id];
-            const s = statusOf(p);
-            return (
-              <li key={l.id}>
-                <Link href={`/lessons/${l.id}`}>
-                  <span className={`st-icon is-${s}`} aria-hidden="true">{s === "done" ? <IconCheck /> : i + 1}</span>
-                  <span className="cur-body">
-                    <b>{l.name}</b>
-                    <small>{l.by} · {l.lang}{isSkippable(l, user.level, p) && " · ข้ามได้"}</small>
-                  </span>
-                  <span className="cur-side">
-                    <span>{fmtMins(l.mins) ?? "เพลย์ลิสต์"}</span>
-                    {s !== "new" && <small>{s === "done" ? `จบเมื่อ ${fmtDateTime(p?.doneAt)}` : STATUS_LABEL[s]}</small>}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
+      ))}
+      <p className="wrap credits">ผู้สอนในคลิป: {courseBy(course)}</p>
+    </>
   );
 }

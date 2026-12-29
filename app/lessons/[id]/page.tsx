@@ -12,8 +12,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: l ? l.name : "ไม่พบบทเรียน" };
 }
 
-export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LessonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ clip?: string | string[] }> }) {
   const { id } = await params;
+  const { clip } = await searchParams;
   const lesson = getLesson(id);
   if (!lesson) notFound();
   const user = await requirePageUser();
@@ -21,12 +22,13 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const i = ALL_LESSONS.findIndex((l) => l.id === id);
   return (
     <LessonView
-      key={id}
+      key={`${id}:${clip ?? ""}`}
       lessonId={id}
       level={user.level}
       initialProgress={prog}
       initialNote={note}
       prevId={ALL_LESSONS[i - 1]?.id}
+      clipKey={typeof clip === "string" ? clip : undefined}
       nextId={ALL_LESSONS[i + 1]?.id}
     />
   );

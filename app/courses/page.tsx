@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { COURSES } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
-import { ALL_LESSONS, doneCount } from "@/lib/content";
+import { ALL_LESSONS } from "@/lib/content";
 import { CourseCard } from "@/components/CourseCard";
 
 export const metadata: Metadata = { title: "คอร์สทั้งหมด" };
@@ -13,13 +13,15 @@ export default async function CoursesPage() {
   const prog = await getProgress(user.id);
   return (
     <>
-      <div className="page-head">
-        <h1>คอร์สทั้งหมด</h1>
-        <p>{COURSES.length} คอร์ส {ALL_LESSONS.length} บทเรียน เรียงตามลำดับที่ควรเรียน · เรียนจบแล้ว {doneCount(prog)} บท</p>
-      </div>
-      <ul className="course-rows">
-        {COURSES.map((c) => <li key={c.id}><CourseCard c={c} prog={prog} row /></li>)}
-      </ul>
+      <header className="page-hero violet">
+        <div className="wrap">
+          <h1>ตารางเรียน</h1>
+          <p className="lead">{COURSES.length} คอร์ส {ALL_LESSONS.length} บท เรียงตามช่วงเวลาจนถึงวันคัดเลือก</p>
+        </div>
+      </header>
+      <ol className="courses">
+        {COURSES.map((c, i) => <li key={c.id} className={i % 2 ? "tint" : undefined}><div className="wrap"><CourseCard c={c} prog={prog} /></div></li>)}
+      </ol>
     </>
   );
 }

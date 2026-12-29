@@ -1,25 +1,25 @@
 import Link from "next/link";
 import type { Course } from "@/data/courses";
-import { courseBy, doneCount, parseVideo, percent, thumbUrl, type ProgressMap } from "@/lib/content";
-import { Thumb } from "@/components/Thumb";
+import { ALL_LESSONS, topicsOf, type ProgressMap } from "@/lib/content";
+import { Dots } from "@/components/Dots";
+import { TopicArt } from "@/components/TopicArt";
 
-/** คอร์ส 1 รายการ: การ์ด (หน้าแรก) หรือแถวยาวพร้อมคำอธิบาย (หน้าคอร์สทั้งหมด) */
-export function CourseCard({ c, prog, row }: { c: Course; prog: ProgressMap; row?: boolean }) {
-  const p = percent(prog, c.lessons);
-  const progress = p > 0
-    ? <div className="prog"><div className={`bar${p === 100 ? " is-done" : ""}`} aria-hidden="true"><span style={{ width: `${p}%` }} /></div><span>เรียนจบ {doneCount(prog, c.lessons)}/{c.lessons.length} บท</span></div>
-    : <p className="muted">ยังไม่เริ่ม</p>;
+/** ปกคอร์ส = ปกจุดของหัวข้อในคอร์สนั้น */
+export function CourseArt({ c }: { c: Course }) {
+  return <span className="course-art">{topicsOf(c).map((t) => <TopicArt key={t.id} id={t.id} whole />)}</span>;
+}
+
+/** คอร์ส 1 ช่วงในตารางเวลา */
+export function CourseCard({ c, prog }: { c: Course; prog: ProgressMap }) {
   return (
-    <Link href={`/courses/${c.id}`} className={row ? "course-row" : "card"}>
-      <Thumb src={thumbUrl(c.lessons[0])} label={c.name} practice={!parseVideo(c.lessons[0])} />
-      <div className="card-body">
-        <h3>{c.name}</h3>
-        {row && <p>{c.summary}</p>}
-        <p className="muted clamp">{courseBy(c)}</p>
-        <p className="muted">{c.lessons.length} บทเรียน · {c.dates}</p>
-        {!row && progress}
-      </div>
-      {row && <div className="row-side">{progress}</div>}
+    <Link href={`/courses/${c.id}`} className="course">
+      <CourseArt c={c} />
+      <span className="course-text">
+        <span className="course-dates">{c.dates}</span>
+        <h2>{c.name}</h2>
+        <span className="lead">{c.summary}</span>
+        <Dots lessons={ALL_LESSONS.filter((l) => l.course.id === c.id)} prog={prog} />
+      </span>
     </Link>
   );
 }

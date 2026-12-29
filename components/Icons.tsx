@@ -28,6 +28,7 @@ export const IconVideo = (p: P) => base(<><rect x="2.5" y="5" width="19" height=
 export const IconLink = (p: P) => base(<><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12 6.3" /><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.6-1.6" /></>, p);
 export const IconAlert = (p: P) => base(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></>, p);
 export const IconUpload = (p: P) => base(<><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></>, p);
+export const IconGlobe = (p: P) => base(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9S15 18 12 21c-3-3-3.8-6-3.8-9S9 6 12 3z" /></>, p);
 export const IconSearch = (p: P) => base(<><circle cx="11" cy="11" r="7" /><path d="m20.5 20.5-4.5-4.5" /></>, p);
 export const IconUser = (p: P) => base(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>, p);
 export const IconLogout = (p: P) => base(<><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5" /><path d="M9.5 12H20M16 8l4 4-4 4" /></>, p);

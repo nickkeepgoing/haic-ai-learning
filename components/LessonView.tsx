@@ -2,25 +2,36 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Level } from "@/data/courses";
-import { fmtMins, getLesson, isSkippable, parseVideo, statusOf, STATUS_LABEL, thumbUrl, type LessonProgress, type ProgressMap } from "@/lib/content";
+import { clipsOf, getLesson, isSkippable, lengthLabel, statusOf, STATUS_LABEL, thumbUrl, type Clip, type LessonProgress, type ProgressMap } from "@/lib/content";
 import { api } from "@/lib/client";
+import { Dots } from "@/components/Dots";
 import { Thumb } from "@/components/Thumb";
+import { TopicArt } from "@/components/TopicArt";
 import { SaveState, type Save } from "@/components/SaveState";
 import {
-  IconCheck, IconCheckCircle, IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal, IconLink, IconVideo,
+  IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal,
 } from "@/components/Icons";
 
-type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; prevId?: string; nextId?: string };
+type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; prevId?: string; nextId?: string; clipKey?: string };
 
-export function LessonView({ lessonId, level, initialProgress, initialNote, prevId, nextId }: Props) {
+export function LessonView({ lessonId, level, initialProgress, initialNote, prevId, nextId, clipKey }: Props) {
   const lesson = getLesson(lessonId)!;
   const course = lesson.course;
-  const video = parseVideo(lesson);
+  const clips = clipsOf(lesson);
+  // คลิปที่กำลังเล่นในหน้านี้: คลิปหลัก หรือคลิปที่เลือก (?clip= มาจากหน้าคอร์สอังกฤษ)
+  const asked = clipKey ? [...clips.th, ...clips.en].find((c) => c.key === clipKey) : undefined;
+  const [clip, setClip] = useState<Clip | null>(asked ?? clips.main);
+  const [autoplay, setAutoplay] = useState(false);
+  const player = useRef<HTMLDivElement>(null);
   const [prog, setProg] = useState<ProgressMap>(initialProgress);
   const [doneSave, setDoneSave] = useState<Save>("idle");
   const st = statusOf(prog[lessonId]);
   const courseDone = course.lessons.filter((l) => statusOf(prog[l.id]) === "done").length;
-  const coursePct = Math.round((courseDone / course.lessons.length) * 100);
+  const play = (c: Clip) => {
+    setClip(c);
+    setAutoplay(true);
+    player.current?.scrollIntoView({ block: "center" });
+  };
 
   const setOne = (p: LessonProgress) => setProg((m) => ({ ...m, [lessonId]: p }));
 
@@ -43,7 +54,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
   };
 
   return (
-    <>
+    <div className="wrap lesson">
       <nav className="crumbs" aria-label="ตำแหน่งหน้า">
         <Link href="/courses">คอร์ส</Link>
         <IconChevronRight />
@@ -52,101 +63,149 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
 
       <div className="lesson-layout">
         <div className="lesson-top">
-          {video ? (
-            <div className="player">
+          <div className="player" ref={player}>
+            {clip ? (
               <iframe
-                src={video.embed}
-                title={`วิดีโอ: ${lesson.title}`}
+                key={clip.key}
+                src={`${clip.embed}${autoplay ? "&autoplay=1" : ""}`}
+                title={`วิดีโอ: ${clip.title}`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
-            </div>
-          ) : (
-            <div className="practice">
-              <h2>บทฝึก: ลงมือทำจริง</h2>
-              <p>บทนี้ไม่มีคลิป ใช้โจทย์เก่าจาก GitHub ฝึกทำแบบจับเวลา</p>
-            </div>
-          )}
+            ) : <TopicArt id={lesson.topic} />}
+          </div>
 
           <div className="lesson-head">
-            <h1>{lesson.name}</h1>
-            <div className="lesson-meta">
-              <span>บทที่ {lesson.indexInCourse + 1} จาก {course.lessons.length}</span>
-              <span>{lesson.by}</span>
-              <span>{fmtMins(lesson.mins) ?? "เพลย์ลิสต์"}</span>
-              <span>{video ? `ภาษา${lesson.lang}` : "บทฝึก"}</span>
-              <span className={`badge${st === "done" ? " badge-done" : st === "started" ? " badge-started" : ""}`}>
-                {st === "done" && <IconCheck />}
-                {STATUS_LABEL[st]}
-              </span>
-              {isSkippable(lesson, level, prog[lessonId]) && <span className="badge badge-skip">ข้ามได้ ถ้ามั่นใจแล้ว</span>}
+            <i className={`dot dot-xl is-${st}`} aria-hidden="true" />
+            <div>
+              <h1>{lesson.name}</h1>
+              <p className="sub">
+                {[`บทที่ ${lesson.indexInCourse + 1} จาก ${course.lessons.length}`, clip?.by ?? (clip ? undefined : lesson.by), clip && !clip.main ? undefined : lengthLabel(lesson), STATUS_LABEL[st]].filter(Boolean).join(" · ")}
+                {isSkippable(lesson, level, prog[lessonId]) && " · ข้ามได้ ถ้ามั่นใจแล้ว"}
+              </p>
+              <p className="lesson-clip" aria-live="polite">{clip?.title ?? lesson.title}</p>
             </div>
-            <p className="lesson-clip">{lesson.title}</p>
-            <div className="lesson-actions">
-              {st === "done" && nextId && (
-                <Link className="btn btn-primary" href={`/lessons/${nextId}`}>ไปบทถัดไป <IconChevronRight /></Link>
-              )}
-              <button
-                type="button"
-                className={`btn ${st === "done" ? "btn-done" : "btn-primary"}`}
-                aria-pressed={st === "done"}
-                onClick={() => toggleDone()}
-                disabled={doneSave === "saving"}
-              >
-                {st === "done" ? <><IconCheckCircle /> เรียนจบแล้ว · กดเพื่อยกเลิก</> : <><IconCheck /> เรียนจบบทนี้</>}
-              </button>
-              <a className="btn" href={lesson.url} target="_blank" rel="noopener noreferrer">
-                <IconExternal /> {video ? "เปิดใน YouTube" : "เปิดโจทย์ใน GitHub"}
-              </a>
-              <SaveState state={doneSave} onRetry={() => toggleDone(st !== "done")} />
-            </div>
+          </div>
+          <div className="lesson-actions">
+            {st === "done" && nextId && <Link className="btn btn-primary btn-lg" href={`/lessons/${nextId}`}>ไปบทถัดไป <IconChevronRight /></Link>}
+            <button
+              type="button"
+              className={`btn btn-lg ${st === "done" ? "btn-done" : "btn-primary"}`}
+              aria-pressed={st === "done"}
+              onClick={() => toggleDone()}
+              disabled={doneSave === "saving"}
+            >
+              <i className={`dot is-${st === "done" ? "done" : "new"}`} aria-hidden="true" />
+              {st === "done" ? "เรียนจบแล้ว กดเพื่อยกเลิก" : "เรียนจบบทนี้"}
+            </button>
+            {clip && !clip.main && clips.main && <button type="button" className="btn btn-lg" onClick={() => play(clips.main!)}>กลับไปคลิปหลัก</button>}
+            {clip && <a className="btn btn-lg" href={clip.url} target="_blank" rel="noopener noreferrer"><IconExternal /> เปิดใน YouTube</a>}
+            <SaveState state={doneSave} onRetry={() => toggleDone(st !== "done")} />
           </div>
         </div>
 
-        <aside className="lesson-side" aria-label="บทเรียนในคอร์สนี้">
-          <Toc current={lessonId} prog={prog} level={level} pct={coursePct} done={courseDone} />
+        <aside className="lesson-side">
+          <section className="task violet" aria-labelledby="task-h">
+            <h2 id="task-h">ลองทำ</h2>
+            <p>{lesson.todo}</p>
+            {(!clip || clips.links.length > 0) && (
+              <div className="task-links">
+                {!clip && <a className="btn btn-primary" href={lesson.url} target="_blank" rel="noopener noreferrer"><IconExternal /> {lesson.title.replace(/ \(.*\)$/, "")}</a>}
+                {clips.links.map((l) => <a key={l.url} className={`btn${clip ? " btn-primary" : ""}`} href={l.url} target="_blank" rel="noopener noreferrer"><IconExternal /> {l.label}</a>)}
+              </div>
+            )}
+          </section>
+          <Toc current={lessonId} prog={prog} level={level} done={courseDone} />
         </aside>
 
         <div className="lesson-content">
-          <section className="block" aria-labelledby="task-h">
-            <h2 id="task-h">ลองทำ</h2>
-            <p className="task">{lesson.todo}</p>
-          </section>
-
-          {lesson.more.length > 0 && (
-            <section className="block" aria-labelledby="more-h">
-              <h2 id="more-h">{video ? "คลิปเพิ่มเติม" : "โจทย์เพิ่มเติม"}</h2>
-              <ul className="more-list">
-                {lesson.more.map((m) => {
-                  const mv = parseVideo({ ...lesson, url: m.url, thumb: undefined });
-                  const t = mv?.thumbId ? `https://i.ytimg.com/vi/${mv.thumbId}/hqdefault.jpg` : null;
-                  return (
-                    <li key={m.url}>
-                      <a className={`more-item${t ? "" : " no-thumb"}`} href={m.url} target="_blank" rel="noopener noreferrer">
-                        {t ? <Thumb src={t} label="คลิป" /> : <span className="more-icon">{mv ? <IconVideo /> : <IconLink />}</span>}
-                        <span>
-                          <b>{m.label}</b>
-                          <small>{mv ? (mv.listId && !mv.videoId ? "เพลย์ลิสต์ YouTube" : "YouTube") : new URL(m.url).hostname.replace(/^www\./, "")}</small>
-                        </span>
-                        <IconExternal />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
+          <ClipTabs clips={clips} current={clip?.key} onPlay={play} lesson={lesson} />
           <Notes lessonId={lessonId} initial={initialNote} />
-
           <nav className="pager" aria-label="บทก่อนหน้าและถัดไป">
             {prevId && <PagerLink id={prevId} dir="prev" />}
             {nextId && <PagerLink id={nextId} dir="next" />}
           </nav>
         </div>
       </div>
-    </>
+    </div>
+  );
+}
+
+type Tab = "th" | "en" | "coursera";
+const TAB_LABEL: Record<Tab, string> = { th: "คลิปไทย", en: "English clips", coursera: "Coursera" };
+const TAB_KEY = "haic-clip-tab";
+
+/** คลิปไทย / English clips / Coursera แสดงเฉพาะแท็บที่มีข้อมูล และจำแท็บที่เลือกไว้ในเครื่อง */
+function ClipTabs({ clips, current, onPlay, lesson }: { clips: ReturnType<typeof clipsOf>; current?: string; onPlay: (c: Clip) => void; lesson: ReturnType<typeof getLesson> & {} }) {
+  const tabs = (["th", "en", "coursera"] as Tab[]).filter((t) => clips[t].length);
+  // เปิดมาจากหน้าอังกฤษ: ให้เห็นแท็บของคลิปที่กำลังเล่น
+  const playing = clips.en.some((c) => c.key === current && !c.main) ? "en" : undefined;
+  const [tab, setTab] = useState<Tab>(playing ?? tabs.find((t) => t !== "coursera" && clips[t].some((c) => c.main)) ?? tabs[0]);
+  useEffect(() => {
+    if (playing) return;
+    try {
+      const t = localStorage.getItem(TAB_KEY) as Tab | null;
+      if (t && tabs.includes(t)) setTab(t);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!tabs.length) return null;
+
+  const pick = (t: Tab) => {
+    setTab(t);
+    try {
+      localStorage.setItem(TAB_KEY, t);
+    } catch {}
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const t = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+    pick(t);
+    document.getElementById(`clip-tab-${t}`)?.focus();
+  };
+
+  return (
+    <section className="clips" aria-label="คลิปและคอร์สของบทนี้">
+      <div className="tabs" role="tablist" aria-label="เลือกภาษาของคลิป" onKeyDown={onKey}>
+        {tabs.map((t) => (
+          <button key={t} type="button" role="tab" id={`clip-tab-${t}`} aria-selected={tab === t} aria-controls="clip-panel" tabIndex={tab === t ? 0 : -1} onClick={() => pick(t)}>{TAB_LABEL[t]}</button>
+        ))}
+      </div>
+      <div id="clip-panel" role="tabpanel" aria-labelledby={`clip-tab-${tab}`}>
+        {tab === "coursera" ? (
+          <>
+            <p className="sub">บางคอร์สอาจมีค่าใช้จ่าย ตรวจเงื่อนไขก่อนสมัคร</p>
+            <ul className="rows">
+              {clips.coursera.map((c) => (
+                <li key={c.path}>
+                  <a className="row row-plain" href={`https://www.coursera.org/${c.path}`} target="_blank" rel="noopener noreferrer">
+                    <span className="row-text"><b className="row-name">{c.title}</b><span className="sub">{[c.by, c.long && "คอร์สยาว"].filter(Boolean).join(" · ")}</span></span>
+                    <IconExternal /><span className="visually-hidden">(เปิดแท็บใหม่)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <ul className="rows">
+            {clips[tab].map((c) => (
+              <li key={c.key}>
+                <button type="button" className={`row${c.key === current ? " is-now" : ""}`} aria-pressed={c.key === current} onClick={() => onPlay(c)}>
+                  <Thumb src={c.thumb} topic={lesson.topic} time={c.main ? lengthLabel(lesson) : undefined} play={c.key !== current} />
+                  <span className="row-text">
+                    <b className="row-name">{c.title}</b>
+                    <span className="sub">{[c.by, c.main && "คลิปหลัก"].filter(Boolean).join(" · ")}</span>
+                    {c.key === current && <span className="row-note">กำลังเปิดอยู่</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -165,43 +224,34 @@ function PagerLink({ id, dir }: { id: string; dir: "prev" | "next" }) {
 }
 
 /** รายการบทในคอร์ส: คอมอยู่ด้านข้าง มือถืออยู่ใต้วิดีโอ (ย่อ/ขยายได้) */
-function Toc({ current, prog, level, pct, done }: { current: string; prog: ProgressMap; level: Level; pct: number; done: number }) {
+function Toc({ current, prog, level, done }: { current: string; prog: ProgressMap; level: Level; done: number }) {
   const course = getLesson(current)!.course;
   const [open, setOpen] = useState(true);
   useEffect(() => {
     // มือถือเริ่มแบบย่อ เพื่อให้เห็นเนื้อหาบทก่อน
-    if (matchMedia("(max-width: 860px)").matches) setOpen(false);
+    if (matchMedia("(max-width: 980px)").matches) setOpen(false);
   }, []);
   return (
     <div className="toc">
-      <div className="toc-head">
-        <h2>{course.name}</h2>
-        <p>เรียนจบ {done} จาก {course.lessons.length} บท</p>
-        <div className={`bar${pct === 100 ? " is-done" : ""}`} aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
-      </div>
       <details open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>
-          <span>บทเรียนในคอร์สนี้ ({course.lessons.length})</span>
+          <span>
+            <b>{course.name}</b>
+            <span className="toc-prog"><Dots lessons={course.lessons} prog={prog} now={current} /> <small>จบ {done}/{course.lessons.length}</small></span>
+          </span>
           <IconChevronDown />
         </summary>
         <ol>
-          {course.lessons.map((l, i) => {
+          {course.lessons.map((l) => {
             const s = statusOf(prog[l.id]);
             return (
               <li key={l.id}>
                 <Link href={`/lessons/${l.id}`} className="toc-item" aria-current={l.id === current ? "page" : undefined}>
-                  <span className={`st-icon${s === "done" ? " is-done" : s === "started" ? " is-started" : ""}`} aria-hidden="true">
-                    {s === "done" ? <IconCheck /> : i + 1}
-                  </span>
-                  <Thumb src={thumbUrl(l)} label="" practice={!parseVideo(l)} time={fmtMins(l.mins)} />
+                  <i className={`dot is-${s}`} aria-hidden="true" />
+                  <Thumb src={thumbUrl(l)} topic={l.topic} />
                   <span>
                     <b>{l.name}</b>
-                    <small>
-                      <span>{l.by}</span>
-                      {!l.mins && <span>· เพลย์ลิสต์</span>}
-                      {s !== "new" && <span>· {STATUS_LABEL[s]}</span>}
-                      {isSkippable(l, level, prog[l.id]) && <span>· ข้ามได้</span>}
-                    </small>
+                    <small>{[lengthLabel(l), s !== "new" ? STATUS_LABEL[s] : isSkippable(l, level, prog[l.id]) && "ข้ามได้"].filter(Boolean).join(" · ")}</small>
                   </span>
                 </Link>
               </li>
@@ -255,7 +305,7 @@ function Notes({ lessonId, initial }: { lessonId: string; initial: string }) {
   }, [lessonId]);
 
   return (
-    <section className="block note-box" aria-labelledby="note-h">
+    <section className="note-box" aria-labelledby="note-h">
       <h2 id="note-h">โน้ตของฉัน</h2>
       <label htmlFor="note" className="visually-hidden">โน้ตของฉันสำหรับบทนี้</label>
       <textarea id="note" value={text} onChange={(e) => onChange(e.target.value)} onBlur={() => { clearTimeout(timer.current); save(); }} maxLength={5000} placeholder="จดสิ่งที่ได้เรียน คำถาม หรือโค้ดที่อยากจำไว้" />

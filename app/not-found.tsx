@@ -1,13 +1,10 @@
 import Link from "next/link";
-import { IconBook } from "@/components/Icons";
+import { DotMessage } from "@/components/DotMessage";
 
 export default function NotFound() {
   return (
-    <section className="state">
-      <IconBook />
-      <h1>ไม่พบหน้านี้</h1>
-      <p>ลิงก์อาจผิด หรือบทเรียนนี้ถูกย้ายแล้ว</p>
-      <Link className="btn btn-primary" href="/">กลับหน้าแรก</Link>
-    </section>
+    <DotMessage title="ไม่พบหน้านี้" text="ลิงก์อาจผิด หรือบทเรียนนี้ถูกย้ายแล้ว">
+      <Link className="btn btn-primary btn-xl" href="/">กลับหน้าแรก</Link>
+    </DotMessage>
   );
 }
