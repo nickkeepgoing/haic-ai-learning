@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { TOPICS } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
+import { avatarUrl } from "@/lib/avatar";
 import { getProgress, teamSummary } from "@/lib/store";
 import { ALL_LESSONS, fmtDate, getLesson } from "@/lib/content";
+import { Avatar } from "@/components/Avatar";
 import { Dots } from "@/components/Dots";
 
 export const metadata: Metadata = { title: "ทีม" };
@@ -13,9 +15,10 @@ export default async function TeamPage() {
   const user = await requirePageUser();
   const members = await teamSummary(user);
   const progs = await Promise.all(members.map((m) => getProgress(m.id)));
+  const pics = await Promise.all(members.map((m) => avatarUrl(m.id)));
   return (
     <>
-      <header className="page-hero violet">
+      <header className="page-hero">
         <div className="wrap">
           <h1>ทีมของฉัน</h1>
           <p className="lead">{members.length > 1 ? `${members.length} คน แต่ละจุดคือ 1 บท จุดที่มีวงล้อมคือบทล่าสุดของแต่ละคน` : "แต่ละจุดคือ 1 บท จุดที่มีวงล้อมคือบทล่าสุดของคุณ"}</p>
@@ -30,7 +33,7 @@ export default async function TeamPage() {
             const last = m.lastLesson ? getLesson(m.lastLesson) : undefined;
             return (
               <li key={m.id} className={m.isMe ? "is-me" : undefined}>
-                <span className="avatar avatar-lg" aria-hidden="true">{[...m.nick][0]?.toUpperCase()}</span>
+                <Avatar nick={m.nick} url={pics[i]} size="lg" />
                 <div className="team-who">
                   <h2>{m.nick}{m.isMe && <small> (ฉัน)</small>}</h2>
                   <p>{last ? <>อยู่ที่ <b>{last.name}</b></> : m.done ? "พร้อมเรียนต่อ" : "ยังไม่เริ่มเรียน"}</p>

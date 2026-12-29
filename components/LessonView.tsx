@@ -106,7 +106,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
         </div>
 
         <aside className="lesson-side">
-          <section className="task violet" aria-labelledby="task-h">
+          <section className="task" aria-labelledby="task-h">
             <h2 id="task-h">ลองทำ</h2>
             <p>{lesson.todo}</p>
             {(!clip || clips.links.length > 0) && (

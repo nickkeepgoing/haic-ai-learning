@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { logout } from "@/lib/client";
+import { Avatar } from "@/components/Avatar";
 import { IconLogout, IconUser } from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 /** ปุ่มรูปโปรไฟล์ เปิดเมนูบัญชี */
-export function AccountMenu({ nick, level }: { nick: string; level: string }) {
+export function AccountMenu({ nick, level, url }: { nick: string; level: string; url?: string }) {
   const [open, setOpen] = useState(false);
   const [out, setOut] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -17,7 +18,6 @@ export function AccountMenu({ nick, level }: { nick: string; level: string }) {
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
-  const initial = [...nick][0]?.toUpperCase();
 
   return (
     <div
@@ -31,14 +31,14 @@ export function AccountMenu({ nick, level }: { nick: string; level: string }) {
       }}
     >
       <button ref={button} type="button" className="icon-btn" aria-expanded={open} aria-controls="account-menu" aria-label={`บัญชีของฉัน: ${nick}`} onClick={() => setOpen(!open)}>
-        <span className="avatar" aria-hidden="true">{initial}</span>
+        <Avatar nick={nick} url={url} />
       </button>
       <div id="account-menu" className="account-menu" hidden={!open}>
         <div className="account-who">
-          <span className="avatar avatar-md" aria-hidden="true">{initial}</span>
+          <Avatar nick={nick} url={url} size="md" />
           <span><b>{nick}</b><small>{level}</small></span>
         </div>
-        <Link href="/me" className="menu-item" onClick={() => setOpen(false)}><IconUser /> บัญชีและพื้นฐานของฉัน</Link>
+        <Link href="/me" className="menu-item" onClick={() => setOpen(false)}><IconUser /> บัญชีและรูปโปรไฟล์</Link>
         <ThemeToggle menu />
         <button type="button" className="menu-item" disabled={out} onClick={() => { setOut(true); logout(); }}><IconLogout /> {out ? "กำลังออก…" : "ออกจากระบบ"}</button>
       </div>

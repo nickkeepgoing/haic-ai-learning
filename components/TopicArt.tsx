@@ -82,7 +82,6 @@ function mock(): Art {
 }
 
 const DRAW: Record<TopicId, () => Art> = { python, data, ml, kaggle, deep, apply, mock };
-const TONE: Record<TopicId, "violet" | "ink" | "pale"> = { python: "violet", data: "ink", ml: "pale", kaggle: "violet", deep: "ink", apply: "pale", mock: "violet" };
 const round = (n: number) => Math.round(n * 10) / 10;
 
 const CACHE = new Map<TopicId, Art>();
@@ -97,10 +96,10 @@ function artOf(id: TopicId) {
 }
 
 /** whole = เห็นรูปครบเสมอเมื่อกรอบไม่ใช่ 16:10 (ส่วนที่เหลือเป็นสีพื้น) */
-export function TopicArt({ id, tone = TONE[id], whole }: { id: TopicId; tone?: "violet" | "ink" | "pale"; whole?: boolean }) {
+export function TopicArt({ id, whole }: { id: TopicId; whole?: boolean }) {
   const { dots, lines } = artOf(id);
   return (
-    <svg className={`art art-${tone}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={`xMidYMid ${whole ? "meet" : "slice"}`} aria-hidden="true">
+    <svg className="art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={`xMidYMid ${whole ? "meet" : "slice"}`} aria-hidden="true">
       {lines?.map((l, i) => <line key={i} x1={round(l[0])} y1={round(l[1])} x2={round(l[2])} y2={round(l[3])} />)}
       {dots.map(([x, y, r, k = "a"], i) => <circle key={i} className={`k-${k}`} cx={round(x)} cy={round(y)} r={round(r)} />)}
     </svg>

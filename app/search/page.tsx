@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <header className="page-hero violet">
+      <header className="page-hero">
         <div className="wrap">
           <div className="search-inline"><SearchBox id="search-page" /></div>
           <h1>{q ? `ผลการค้นหา “${q}”` : "บทเรียนทั้งหมด"}</h1>
