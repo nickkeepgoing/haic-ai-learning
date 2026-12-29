@@ -16,6 +16,8 @@ export const lessonsOf = (id: TopicId) => ALL_LESSONS.filter((l) => l.topic === 
 export const topicsOf = (c: Course) => TOPICS.filter((t) => c.lessons.some((l) => l.topic === t.id));
 
 /* ---------- ค้นหา ---------- */
+/** ให้ค้นด้วยชื่อหัวข้อหรือตัวย่อได้ เช่น "ml" */
+const topicText = (id: TopicId) => `${id} ${TOPICS.find((t) => t.id === id)!.name}`;
 const wordsOf = (q: string) => q.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
 
 /** ค้นหาบทเรียน: ต้องพบทุกคำที่พิมพ์ บทที่ชื่อตรงมาก่อน (ไม่พิมพ์อะไร = ทุกบท) */
@@ -23,7 +25,7 @@ export function searchLessons(q: string): FlatLesson[] {
   const words = wordsOf(q);
   const inName = (l: FlatLesson) => words.every((w) => l.name.toLowerCase().includes(w));
   return ALL_LESSONS.filter((l) => {
-    const text = [l.name, l.title, l.by, l.todo, l.course.name].join(" ").toLowerCase();
+    const text = [l.name, l.title, l.by, l.todo, l.course.name, l.id, topicText(l.topic)].join(" ").toLowerCase();
     return words.every((w) => text.includes(w));
   }).sort((a, b) => Number(inName(b)) - Number(inName(a)));
 }
@@ -135,7 +137,7 @@ export function searchEnglish(q: string): EnglishItem[] {
   const words = wordsOf(q);
   if (!words.length) return [];
   return ENGLISH.filter((e) => {
-    const text = [e.title, e.by, e.kind, "english อังกฤษ", ...e.lessons.map((l) => l.name)].join(" ").toLowerCase();
+    const text = [e.title, e.by, e.kind, "english อังกฤษ", topicText(e.topic), ...e.lessons.map((l) => l.name)].join(" ").toLowerCase();
     return words.every((w) => text.includes(w));
   });
 }

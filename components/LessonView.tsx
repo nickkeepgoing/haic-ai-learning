@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Level } from "@/data/courses";
 import { clipsOf, getLesson, isSkippable, lengthLabel, statusOf, STATUS_LABEL, thumbUrl, type Clip, type LessonProgress, type ProgressMap } from "@/lib/content";
 import { api } from "@/lib/client";
-import { Dots } from "@/components/Dots";
+import { Progress } from "@/components/Progress";
 import { Thumb } from "@/components/Thumb";
 import { TopicArt } from "@/components/TopicArt";
 import { SaveState, type Save } from "@/components/SaveState";
@@ -237,7 +237,7 @@ function Toc({ current, prog, level, done }: { current: string; prog: ProgressMa
         <summary>
           <span>
             <b>{course.name}</b>
-            <span className="toc-prog"><Dots lessons={course.lessons} prog={prog} now={current} /> <small>จบ {done}/{course.lessons.length}</small></span>
+            <Progress done={done} total={course.lessons.length} />
           </span>
           <IconChevronDown />
         </summary>

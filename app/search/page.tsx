@@ -3,8 +3,7 @@ import Link from "next/link";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
 import { searchEnglish, searchLessons, statusOf } from "@/lib/content";
-import { EnglishRow } from "@/components/EnglishRow";
-import { LessonRow } from "@/components/LessonRow";
+import { EnglishCard, LessonCard } from "@/components/LessonCard";
 import { SearchBox } from "@/components/SearchBox";
 
 export const metadata: Metadata = { title: "ค้นหาบทเรียน" };
@@ -53,11 +52,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <nav className="chips" aria-label="กรองบทเรียน">
           {FILTERS.map((f) => <Link key={f.key} href={href(f.key)} aria-current={filter === f.key ? "true" : undefined}>{f.label}</Link>)}
         </nav>
-        {found.length > 0 && <ul className="rows rows-2">{found.map((l) => <LessonRow key={l.id} l={l} prog={prog} level={user.level} />)}</ul>}
+        {found.length > 0 && <ul className="cards">{found.map((l) => <LessonCard key={l.id} l={l} prog={prog} level={user.level} />)}</ul>}
         {english.length > 0 && (
           <section>
             <h2>สื่อภาษาอังกฤษ</h2>
-            <ul className="rows rows-2">{english.map((e) => <EnglishRow key={e.key} e={e} />)}</ul>
+            <ul className="cards">{english.map((e) => <EnglishCard key={e.key} e={e} />)}</ul>
           </section>
         )}
         {!found.length && !english.length && (

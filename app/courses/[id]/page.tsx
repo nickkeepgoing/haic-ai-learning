@@ -5,8 +5,8 @@ import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
 import { ALL_LESSONS, courseBy, doneCount, getCourse, isSkippable, statusOf, topicNo, topicsOf } from "@/lib/content";
 import { CourseArt } from "@/components/CourseCard";
-import { Dots } from "@/components/Dots";
 import { LessonRow } from "@/components/LessonRow";
+import { Progress } from "@/components/Progress";
 import { IconChevronRight, IconPlay } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <p className="lead">{course.summary}</p>
             <div className="course-go">
               <Link className="btn btn-primary btn-xl" href={`/lessons/${next.id}`}><IconPlay /> {all ? "ทบทวนอีกครั้ง" : started ? "เรียนต่อ" : "เริ่มเรียน"}</Link>
-              <span><Dots lessons={lessons} prog={prog} now={all ? undefined : next.id} /><small>เรียนจบ {done} จาก {lessons.length} บท</small></span>
+              <Progress done={done} total={lessons.length} />
             </div>
           </div>
           <CourseArt c={course} />

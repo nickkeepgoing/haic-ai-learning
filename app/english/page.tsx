@@ -3,8 +3,7 @@ import Link from "next/link";
 import { TOPICS } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
 import { ENGLISH, lessonsOf } from "@/lib/content";
-import { EnglishRow } from "@/components/EnglishRow";
-import { TopicArt } from "@/components/TopicArt";
+import { EnglishCard } from "@/components/LessonCard";
 
 export const metadata: Metadata = { title: "คอร์สอังกฤษ" };
 export const dynamic = "force-dynamic";
@@ -38,31 +37,16 @@ export default async function EnglishPage({ searchParams }: { searchParams: Prom
           </nav>
         </div>
       </header>
-      {topics.map((t, i) => {
-        const clips = t.items.filter((e) => e.kind === "youtube");
-        const courses = t.items.filter((e) => e.kind === "coursera");
-        return (
-          <section key={t.id} className={`topic${i % 2 ? " tint" : ""}`}>
-            <div className="wrap topic-in">
-              <div className="topic-head">
-                <h2><span className="topic-num">{t.no}</span> {t.name}</h2>
-                <TopicArt id={t.id} />
-              </div>
-              <div>
-                {clips.length > 0 && <><h3>คลิป YouTube</h3><ul className="rows">{clips.map((e) => <EnglishRow key={e.key} e={e} />)}</ul></>}
-                {courses.length > 0 && (
-                  <>
-                    <h3>Coursera</h3>
-                    <p className="sub">บางคอร์สอาจมีค่าใช้จ่าย ตรวจเงื่อนไขก่อนสมัคร</p>
-                    <ul className="rows">{courses.map((e) => <EnglishRow key={e.key} e={e} />)}</ul>
-                  </>
-                )}
-                {!t.items.length && <p className="lead">หัวข้อนี้ไม่มีคลิป เป็นการลงมือทำโจทย์เก่า <Link href={`/lessons/${lessonsOf(t.id)[0].id}`}>ไปที่บทซ้อมแข่ง</Link></p>}
-              </div>
-            </div>
+      <div className="wrap page-body">
+        {(!filter || filter === "coursera") && <p className="sub">Coursera: บางคอร์สอาจมีค่าใช้จ่าย ตรวจเงื่อนไขก่อนสมัคร</p>}
+        {topics.map((t) => (
+          <section key={t.id} className="en-topic" aria-labelledby={`en-${t.id}`}>
+            <h2 id={`en-${t.id}`}>{t.no}. {t.name}</h2>
+            {t.items.length ? <ul className="cards">{t.items.map((e) => <EnglishCard key={e.key} e={e} />)}</ul>
+              : <p className="sub">หัวข้อนี้ไม่มีคลิป เป็นการลงมือทำโจทย์เก่า <Link href={`/lessons/${lessonsOf(t.id)[0].id}`}>ไปที่บทซ้อมแข่ง</Link></p>}
           </section>
-        );
-      })}
+        ))}
+      </div>
     </>
   );
 }
