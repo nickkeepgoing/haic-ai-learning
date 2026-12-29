@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
-import { fmtMins, parseVideo, searchLessons, statusOf, STATUS_LABEL, thumbUrl } from "@/lib/content";
+import { searchEnglish, searchLessons, statusOf } from "@/lib/content";
+import { EnglishRow } from "@/components/EnglishRow";
+import { LessonRow } from "@/components/LessonRow";
 import { SearchBox } from "@/components/SearchBox";
-import { Thumb } from "@/components/Thumb";
-import { IconSearch } from "@/components/Icons";
 
 export const metadata: Metadata = { title: "ค้นหาบทเรียน" };
 export const dynamic = "force-dynamic";
 
 const FILTERS = [
   { key: "", label: "ทั้งหมด" },
-  { key: "th", label: "คลิปภาษาไทย" },
-  { key: "en", label: "คลิปภาษาอังกฤษ" },
+  { key: "th", label: "บทเรียนภาษาไทย" },
+  { key: "en", label: "ภาษาอังกฤษ" },
   { key: "todo", label: "ยังไม่จบ" },
   { key: "done", label: "เรียนจบแล้ว" },
 ];
@@ -31,6 +31,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     if (filter === "en") return l.lang === "อังกฤษ";
     return filter === "todo" ? !done : filter === "done" ? done : true;
   });
+  // สื่ออังกฤษไม่มีสถานะเรียนจบ จึงแสดงเฉพาะตอนไม่กรองสถานะ
+  const english = filter === "" || filter === "en" ? searchEnglish(q) : [];
   const href = (key: string) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
@@ -40,41 +42,32 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <div className="search-inline"><SearchBox id="search-page" /></div>
-      <div className="page-head">
-        <h1>{q ? `ผลการค้นหา “${q}”` : "บทเรียนทั้งหมด"}</h1>
-        <p>{found.length} บทเรียน</p>
+      <header className="page-hero violet">
+        <div className="wrap">
+          <div className="search-inline"><SearchBox id="search-page" /></div>
+          <h1>{q ? `ผลการค้นหา “${q}”` : "บทเรียนทั้งหมด"}</h1>
+          <p className="lead">{found.length} บทเรียน{english.length > 0 && ` และสื่อภาษาอังกฤษ ${english.length} รายการ`}</p>
+        </div>
+      </header>
+      <div className="wrap page-body">
+        <nav className="chips" aria-label="กรองบทเรียน">
+          {FILTERS.map((f) => <Link key={f.key} href={href(f.key)} aria-current={filter === f.key ? "true" : undefined}>{f.label}</Link>)}
+        </nav>
+        {found.length > 0 && <ul className="rows rows-2">{found.map((l) => <LessonRow key={l.id} l={l} prog={prog} level={user.level} />)}</ul>}
+        {english.length > 0 && (
+          <section>
+            <h2>สื่อภาษาอังกฤษ</h2>
+            <ul className="rows rows-2">{english.map((e) => <EnglishRow key={e.key} e={e} />)}</ul>
+          </section>
+        )}
+        {!found.length && !english.length && (
+          <section className="empty">
+            <h2>ไม่พบรายการที่ตรงกัน</h2>
+            <p>ลองใช้คำที่สั้นลง หรือล้างตัวกรอง</p>
+            <Link className="btn btn-primary" href="/search">ดูบทเรียนทั้งหมด</Link>
+          </section>
+        )}
       </div>
-      <nav className="chips" aria-label="กรองบทเรียน">
-        {FILTERS.map((f) => <Link key={f.key} href={href(f.key)} aria-current={filter === f.key ? "true" : undefined}>{f.label}</Link>)}
-      </nav>
-      {found.length ? (
-        <ul className="results">
-          {found.map((l) => {
-            const s = statusOf(prog[l.id]);
-            return (
-              <li key={l.id}>
-                <Link href={`/lessons/${l.id}`} className="result">
-                  <Thumb src={thumbUrl(l)} label={l.name} practice={!parseVideo(l)} time={fmtMins(l.mins)} />
-                  <div>
-                    <h2>{l.name}</h2>
-                    <p className="muted">{l.by} · {l.course.name}</p>
-                    <p className="result-title">{l.title}</p>
-                    {s !== "new" && <span className={`badge badge-${s}`}>{STATUS_LABEL[s]}</span>}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <section className="state">
-          <IconSearch />
-          <h2>ไม่พบบทเรียนที่ตรงกัน</h2>
-          <p>ลองใช้คำที่สั้นลง หรือล้างตัวกรอง</p>
-          <Link className="btn" href="/search">ดูบทเรียนทั้งหมด</Link>
-        </section>
-      )}
     </>
   );
 }

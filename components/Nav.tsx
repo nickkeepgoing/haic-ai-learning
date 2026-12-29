@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBook, IconHome, IconTrophy, IconUsers } from "@/components/Icons";
+import { IconBook, IconGlobe, IconHome, IconTrophy, IconUsers } from "@/components/Icons";
 
 const ITEMS = [
   { href: "/", label: "หน้าแรก", icon: IconHome, match: (p: string) => p === "/" },
   { href: "/courses", label: "คอร์ส", icon: IconBook, match: (p: string) => p.startsWith("/courses") || p.startsWith("/lessons") },
+  { href: "/english", label: "คอร์สอังกฤษ", icon: IconGlobe, match: (p: string) => p.startsWith("/english") },
   { href: "/team", label: "ทีม", icon: IconUsers, match: (p: string) => p.startsWith("/team") },
   { href: "/competition", label: "การแข่ง", icon: IconTrophy, match: (p: string) => p.startsWith("/competition") },
 ];

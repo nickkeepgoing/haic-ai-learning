@@ -1,4 +1,4 @@
-import { COURSES, EXAM_DATE, type Course, type Lesson, type Level } from "@/data/courses";
+import { COURSES, EXAM_DATE, TOPICS, type Course, type Lesson, type Level, type TopicId } from "@/data/courses";
 
 export type FlatLesson = Lesson & { course: Course; n: number; indexInCourse: number };
 
@@ -11,9 +11,16 @@ export const LESSON_IDS = new Set(ALL_LESSONS.map((l) => l.id));
 export const getLesson = (id: string) => ALL_LESSONS.find((l) => l.id === id);
 export const getCourse = (id: string) => COURSES.find((c) => c.id === id);
 
+export const topicNo = (id: TopicId) => TOPICS.findIndex((t) => t.id === id) + 1;
+export const lessonsOf = (id: TopicId) => ALL_LESSONS.filter((l) => l.topic === id);
+export const topicsOf = (c: Course) => TOPICS.filter((t) => c.lessons.some((l) => l.topic === t.id));
+
+/* ---------- ค้นหา ---------- */
+const wordsOf = (q: string) => q.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
+
 /** ค้นหาบทเรียน: ต้องพบทุกคำที่พิมพ์ บทที่ชื่อตรงมาก่อน (ไม่พิมพ์อะไร = ทุกบท) */
 export function searchLessons(q: string): FlatLesson[] {
-  const words = q.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
+  const words = wordsOf(q);
   const inName = (l: FlatLesson) => words.every((w) => l.name.toLowerCase().includes(w));
   return ALL_LESSONS.filter((l) => {
     const text = [l.name, l.title, l.by, l.todo, l.course.name].join(" ").toLowerCase();
@@ -71,6 +78,76 @@ export const doneCount = (prog: ProgressMap, lessons: Lesson[] = ALL_LESSONS) =>
 export const percent = (prog: ProgressMap, lessons: Lesson[] = ALL_LESSONS) =>
   lessons.length ? Math.round((doneCount(prog, lessons) / lessons.length) * 100) : 0;
 
+/** ความยาวที่แสดงให้ผู้เรียนเห็น: คำแนะนำว่าดูแค่ไหนมาก่อนความยาวจริง */
+export const lengthLabel = (l: Lesson) => l.watch ?? fmtMins(l.mins) ?? "เพลย์ลิสต์";
+
+/* ---------- คลิปในบทเรียน ---------- */
+export type Clip = { key: string; title: string; by?: string; url: string; thumb: string | null; embed: string; main?: boolean };
+export type Links = { label: string; url: string }[];
+
+const ytThumb = (id?: string) => (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null);
+const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+function toClip(l: Lesson, url: string, title: string, by?: string, main?: boolean): Clip | null {
+  const v = parseVideo({ ...l, url, thumb: main ? l.thumb : undefined });
+  return v && { key: v.videoId ?? v.listId!, title, by, url, thumb: ytThumb(v.thumbId), embed: v.embed, main };
+}
+
+/** คลิปทั้งหมดของบท แยกไทย/อังกฤษ (ไม่ซ้ำ) และลิงก์ที่ไม่ใช่คลิป */
+export function clipsOf(l: Lesson) {
+  const main = toClip(l, l.url, l.title, l.by, true);
+  const th: Clip[] = [];
+  const en: Clip[] = [];
+  const links: Links = [];
+  const add = (list: Clip[], c: Clip | null) => c && ![...th, ...en].some((x) => x.key === c.key) && list.push(c);
+  add(l.lang === "อังกฤษ" ? en : th, main);
+  for (const m of l.more) {
+    const c = toClip(l, m.url, m.label.replace(/^(ไทย|EN): /, ""));
+    if (c) add(m.label.startsWith("EN") ? en : th, c);
+    else links.push(m);
+  }
+  for (const c of l.en?.clips ?? []) add(en, toClip(l, watchUrl(c.id), c.title, c.by));
+  return { main, th, en, links, coursera: l.en?.coursera ?? [] };
+}
+
+/* ---------- สื่ออังกฤษทั้งเว็บ ---------- */
+export type EnglishItem = { key: string; kind: "youtube" | "coursera"; title: string; by?: string; long?: boolean; url: string; thumb: string | null; topic: TopicId; lessons: { id: string; name: string }[] };
+
+export const ENGLISH: EnglishItem[] = (() => {
+  const out = new Map<string, EnglishItem>();
+  for (const l of ALL_LESSONS) {
+    const { en, coursera } = clipsOf(l);
+    const ref = { id: l.id, name: l.name };
+    const put = (key: string, item: Omit<EnglishItem, "key" | "topic" | "lessons">) => {
+      const old = out.get(key);
+      if (old) old.lessons.push(ref);
+      else out.set(key, { ...item, key, topic: l.topic, lessons: [ref] });
+    };
+    for (const c of en) put(c.key, { kind: "youtube", title: c.title, by: c.by, url: c.url, thumb: c.thumb });
+    for (const c of coursera) put(c.path, { kind: "coursera", title: c.title, by: c.by, long: c.long, url: `https://www.coursera.org/${c.path}`, thumb: null });
+  }
+  return [...out.values()];
+})();
+
+/** คลิปเปิดในตัวเล่นของบท ส่วน Coursera เปิดเว็บนอก */
+export const englishHref = (e: EnglishItem) => (e.kind === "youtube" ? `/lessons/${e.lessons[0].id}?clip=${e.key}` : e.url);
+
+export function searchEnglish(q: string): EnglishItem[] {
+  const words = wordsOf(q);
+  if (!words.length) return [];
+  return ENGLISH.filter((e) => {
+    const text = [e.title, e.by, e.kind, "english อังกฤษ", ...e.lessons.map((l) => l.name)].join(" ").toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+}
+
+/** วันที่แบบไทย เช่น "15 ก.พ. 2570" หรือ "18–21 มี.ค. 2570" เป็นเที่ยงคืนของวันแรก หรือวันสุดท้ายถ้า last (เวลาไทย) */
+const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+export function parseThaiDate(s: string, last = false) {
+  const [day, month, year] = s.split(" ");
+  const m = MONTHS.indexOf(month);
+  return m < 0 ? NaN : Date.UTC(Number(year) - 543, m, parseInt(last ? day.split("–").pop()! : day, 10)) - 7 * 3_600_000;
+}
+
 /** บทแรกที่แนะนำตามระดับพื้นฐาน */
 export const recommendedStart = (level: Level) => ALL_LESSONS.find((l) => l.start >= level) ?? ALL_LESSONS[0];
 
@@ -87,6 +164,8 @@ export function continueLesson(prog: ProgressMap, level: Level, lastLesson?: str
 
 /** จำนวนวันที่เหลือถึงวันคัดเลือก (เวลาไทย) */
 export const daysLeft = (now = Date.now()) => Math.ceil((EXAM_DATE - now) / 86_400_000);
+/** จำนวนวันตามปฏิทินไทย: 0 = วันนี้, ติดลบ = ผ่านแล้ว */
+export const daysUntil = (t: number, now = Date.now()) => Math.ceil((t - now) / 86_400_000);
 
 const TH_DATE = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" });
 const TH_DATETIME = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });

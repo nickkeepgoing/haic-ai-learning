@@ -3,8 +3,8 @@ import Form from "next/form";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { searchLessons } from "@/lib/content";
-import { IconSearch } from "@/components/Icons";
+import { englishHref, searchEnglish, searchLessons } from "@/lib/content";
+import { IconExternal, IconSearch } from "@/components/Icons";
 
 /** ช่องค้นหาบทเรียน พิมพ์แล้วมีรายการแนะนำ กด Enter เพื่อดูผลทั้งหมด */
 export function SearchBox({ id }: { id: string }) {
@@ -18,7 +18,12 @@ export function SearchBox({ id }: { id: string }) {
     setQ(current);
     setOpen(false);
   }, [path, current]);
-  const hits = q.trim() ? searchLessons(q).slice(0, 6) : [];
+  const hits = q.trim()
+    ? [
+        ...searchLessons(q).slice(0, 5).map((l) => ({ key: l.id, href: `/lessons/${l.id}`, name: l.name, note: l.by, out: false })),
+        ...searchEnglish(q).slice(0, 4).map((e) => ({ key: e.key, href: englishHref(e), name: e.title, note: `${e.by ?? ""} · ${e.kind === "youtube" ? "คลิปอังกฤษ" : "Coursera"}`, out: e.kind === "coursera" })),
+      ]
+    : [];
 
   return (
     <Form
@@ -30,15 +35,15 @@ export function SearchBox({ id }: { id: string }) {
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
     >
       <label htmlFor={id} className="visually-hidden">ค้นหาบทเรียน</label>
-      <input id={id} name="q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} placeholder="ค้นหาบทเรียน เช่น pandas" autoComplete="off" maxLength={80} />
+      <input id={id} name="q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} placeholder="ค้นหา เช่น pandas" autoComplete="off" maxLength={80} />
       <button type="submit" aria-label="ค้นหา"><IconSearch /></button>
       {open && hits.length > 0 && (
         <ul className="suggest">
-          {hits.map((l) => (
-            <li key={l.id}>
-              <Link href={`/lessons/${l.id}`} onClick={() => setOpen(false)}>
-                <IconSearch />
-                <span><b>{l.name}</b><small>{l.by} · {l.course.name}</small></span>
+          {hits.map((h) => (
+            <li key={h.key}>
+              <Link href={h.href} onClick={() => setOpen(false)} {...(h.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                {h.out ? <IconExternal /> : <IconSearch />}
+                <span><b>{h.name}</b><small>{h.note}</small></span>
               </Link>
             </li>
           ))}

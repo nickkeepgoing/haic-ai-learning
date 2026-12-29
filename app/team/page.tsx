@@ -1,47 +1,57 @@
 import type { Metadata } from "next";
+import { TOPICS } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
-import { teamSummary } from "@/lib/store";
+import { getProgress, teamSummary } from "@/lib/store";
 import { ALL_LESSONS, fmtDate, getLesson } from "@/lib/content";
-import { IconUsers } from "@/components/Icons";
+import { Dots } from "@/components/Dots";
 
 export const metadata: Metadata = { title: "ทีม" };
 export const dynamic = "force-dynamic";
 
-/** สมาชิกในทีมเดียวกัน: % บทล่าสุด และวันที่เรียนล่าสุด (ไม่จัดอันดับ ไม่มีโน้ต) */
+/** สมาชิกในทีมเดียวกัน แถวละคน 15 จุด (เรียงตามชื่อ ไม่จัดอันดับ ไม่มีโน้ต) */
 export default async function TeamPage() {
   const user = await requirePageUser();
   const members = await teamSummary(user);
-  const others = members.filter((m) => !m.isMe).length;
+  const progs = await Promise.all(members.map((m) => getProgress(m.id)));
   return (
     <>
-      <div className="page-head">
-        <h1>ทีมของฉัน</h1>
-        <p>สมาชิก {members.length} คน เรียงตามชื่อ</p>
-      </div>
-      {others === 0 && (
-        <section className="state" style={{ marginBottom: 24 }}>
-          <IconUsers />
-          <h2>ยังไม่มีเพื่อนในทีม</h2>
-          <p>ส่งรหัสทีมให้เพื่อนแล้วให้เลือก &ldquo;สมัครครั้งแรก&rdquo; ทุกคนที่ใช้รหัสเดียวกันจะเห็นกันในหน้านี้</p>
-        </section>
-      )}
-      <table className="team">
-        <thead><tr><th>สมาชิก</th><th>ความคืบหน้า</th><th>บทล่าสุด</th><th>เรียนล่าสุด</th></tr></thead>
-        <tbody>
-          {members.map((m) => {
+      <header className="page-hero violet">
+        <div className="wrap">
+          <h1>ทีมของฉัน</h1>
+          <p className="lead">{members.length > 1 ? `${members.length} คน แต่ละจุดคือ 1 บท จุดที่มีวงล้อมคือบทล่าสุดของแต่ละคน` : "แต่ละจุดคือ 1 บท จุดที่มีวงล้อมคือบทล่าสุดของคุณ"}</p>
+        </div>
+      </header>
+      <div className="wrap page-body">
+        <div className="team-key" aria-hidden="true">
+          <span className="dots dots-lg">{TOPICS.map((t, i) => <span key={t.id} className="dot-group" style={{ "--n": ALL_LESSONS.filter((l) => l.topic === t.id).length } as React.CSSProperties}>{i + 1}</span>)}</span>
+        </div>
+        <ul className="team">
+          {members.map((m, i) => {
             const last = m.lastLesson ? getLesson(m.lastLesson) : undefined;
             return (
-              <tr key={m.id}>
-                <th scope="row"><span className="who"><span className="avatar" aria-hidden="true">{[...m.nick][0]?.toUpperCase()}</span>{m.nick}{m.isMe && <span className="muted">(ฉัน)</span>}</span></th>
-                <td><div className="prog"><div className={`bar${m.percent === 100 ? " is-done" : ""}`} aria-hidden="true"><span style={{ width: `${m.percent}%` }} /></div><span>{m.done}/{ALL_LESSONS.length} บท</span></div></td>
-                <td data-l="บทล่าสุด">{last ? last.name : "ยังไม่เริ่ม"}</td>
-                <td data-l="เรียนล่าสุด">{m.lastActive ? fmtDate(m.lastActive) : "–"}</td>
-              </tr>
+              <li key={m.id} className={m.isMe ? "is-me" : undefined}>
+                <span className="avatar avatar-lg" aria-hidden="true">{[...m.nick][0]?.toUpperCase()}</span>
+                <div className="team-who">
+                  <h2>{m.nick}{m.isMe && <small> (ฉัน)</small>}</h2>
+                  <p>{last ? <>อยู่ที่ <b>{last.name}</b></> : m.done ? "พร้อมเรียนต่อ" : "ยังไม่เริ่มเรียน"}</p>
+                </div>
+                <div className="team-dots">
+                  <Dots lessons={ALL_LESSONS} prog={progs[i]} now={last?.id} size="lg" grouped />
+                  <p className="sub">เรียนจบ {m.done} จาก {ALL_LESSONS.length} บท{m.lastActive && ` · ล่าสุด ${fmtDate(m.lastActive)}`}</p>
+                </div>
+              </li>
             );
           })}
-        </tbody>
-      </table>
-      <p className="privacy">โน้ตของแต่ละคนเป็นของส่วนตัว ไม่แสดงในหน้านี้</p>
+        </ul>
+        {members.length === 1 && (
+          <section className="invite">
+            <h2>ชวนเพื่อนเข้าทีม</h2>
+            <p>ส่งรหัสทีมให้เพื่อน แล้วให้เลือก &ldquo;สมัครครั้งแรก&rdquo; ชื่อจะขึ้นในหน้านี้ทันที</p>
+          </section>
+        )}
+        <ol className="topic-legend">{TOPICS.map((t, i) => <li key={t.id}><b>{i + 1}</b> {t.name}</li>)}</ol>
+        <p className="sub">โน้ตของแต่ละคนเป็นของส่วนตัว ไม่แสดงในหน้านี้</p>
+      </div>
     </>
   );
 }
