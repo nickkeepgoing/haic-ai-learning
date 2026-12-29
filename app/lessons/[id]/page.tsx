@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { ALL_LESSONS, getLesson } from "@/lib/content";
+import { requirePageUser } from "@/lib/page";
+import { getNote, getProgress } from "@/lib/store";
+import { LessonView } from "@/components/LessonView";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const l = getLesson((await params).id);
+  return { title: l ? l.name : "ไม่พบบทเรียน" };
+}
+
+export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const lesson = getLesson(id);
+  if (!lesson) notFound();
+  const user = await requirePageUser();
+  const [prog, note] = await Promise.all([getProgress(user.id), getNote(user.id, id)]);
+  const i = ALL_LESSONS.findIndex((l) => l.id === id);
+  return (
+    <LessonView
+      key={id}
+      lessonId={id}
+      level={user.level}
+      initialProgress={prog}
+      initialNote={note}
+      prevId={ALL_LESSONS[i - 1]?.id}
+      nextId={ALL_LESSONS[i + 1]?.id}
+    />
+  );
+}
