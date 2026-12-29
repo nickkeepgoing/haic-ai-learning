@@ -2,29 +2,58 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>คลิปเรียน AI ไปแข่ง HAIC</title>
-<meta name="description" content="รวมคลิปเรียน AI และ Machine Learning 15 ขั้น สำหรับทีมที่จะแข่ง HAIC">
+<title>ปราบบอส 4 ตัว ก่อนวันแข่ง HAIC</title>
+<meta name="description" content="รวมคลิปเรียน AI และ Machine Learning 15 ด่าน 4 บอส สำหรับทีมที่จะแข่ง HAIC">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<meta name="theme-color" content="#5b21b6">
+<script>try{var t=localStorage.getItem('haic-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Mitr:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="in">
-<h1>คลิปเรียน AI ไปแข่ง HAIC</h1>
-<p>ดูทีละคลิป ลองทำตาม แล้วติ๊กว่าจบ ทุกคนในทีมเดินเส้นเดียวกัน แค่เริ่มคนละจุด</p>
-<fieldset><legend>ตอนนี้คุณอยู่ตรงไหน</legend><div class="lv">
-<label><input type="radio" name="lv" id="lv0" value="0" checked><span>ยังไม่เคยเขียน Python</span></label>
-<label><input type="radio" name="lv" id="lv1" value="1"><span>เขียน Python ได้แล้ว</span></label>
-<label><input type="radio" name="lv" id="lv2" value="2"><span>เคยเทรนโมเดลแล้ว</span></label>
-</div></fieldset>
-<a id="next" href="https://www.youtube.com/watch?v=d-CMQlhjn2c" target="_blank" rel="noopener">
-<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#ff8a3d"/><path d="M46 32 L90 60 L46 88 Z" fill="#10194a" stroke="#10194a" stroke-width="8" stroke-linejoin="round"/></svg>
-<span><small id="nl">คลิปต่อไปของคุณ</small><b id="nt">Python และ Google Colab</b><small id="nd"></small></span></a>
-<div class="bar" id="bar" aria-hidden="true"></div>
-<p id="count" aria-live="polite"></p>
-</div></header>
+<a class="skiplink" href="#worlds">ข้ามไปที่ด่าน</a>
+<header class="hero">
+ <div class="in hgrid">
+  <div class="top">
+   <span class="brand">HAIC · ทีมเรา</span>
+   <button id="theme" class="chip-btn" type="button" aria-pressed="false" aria-label="สลับโหมดมืด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg><span>โหมดสว่าง</span></button>
+  </div>
+  <div class="head">
+   <h1>ปราบบอส 4 ตัว<br>ก่อนวันแข่ง HAIC</h1>
+   <p class="countdown"><span id="days"></span><span>ถึงวันคัดเลือกออนไลน์<br>27 ก.พ. 2570</span></p>
+  </div>
+  <div class="play">
+  <fieldset class="lv"><legend>ตอนนี้คุณเลเวลไหน</legend><div id="lvs"></div></fieldset>
+  <button id="go" class="go" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8l20 12-20 12z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg><span><small id="goNo"></small><b id="goName"></b></span></button>
+  <p id="count" class="count" aria-live="polite"></p>
+  </div>
+ </div>
+ <div class="ground">
+  <ul class="lineup in" id="lineup" aria-label="บอสทั้ง 4 ตัว"></ul>
+ </div>
+</header>
 
-<main class="in" id="list"></main>
+<main id="worlds" class="in"></main>
+
+<dialog id="dlg" aria-labelledby="dName">
+ <div class="dhead">
+  <div><p id="dNo" class="dno"></p><h2 id="dName"></h2></div>
+  <button id="dClose" class="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+ </div>
+ <div id="dPlayer" class="player"></div>
+ <div class="dbody">
+  <p id="dTitle" class="dtitle"></p>
+  <div class="mission"><h3>ลองทำ</h3><p id="dTodo"></p></div>
+  <div id="dMoreWrap"><h3>ลิงก์เสริม</h3><ul id="dMore" class="more"></ul></div>
+  <div class="dact">
+   <button id="dDone" class="btn done-btn" type="button" aria-pressed="false">ผ่านด่านนี้แล้ว</button>
+   <a id="dOpen" class="btn ghost" href="#" target="_blank" rel="noopener">เปิดใน YouTube</a>
+  </div>
+  <p id="dMsg" class="dmsg" aria-live="polite"></p>
+ </div>
+</dialog>
 
 <footer><div class="in">
 <h2>HAIC คืออะไร</h2>
@@ -35,7 +64,7 @@
 <div><dt>2 มี.ค. 2570</dt><dd>ประกาศทีมเข้ารอบ</dd></div>
 <div><dt>18–21 มี.ค. 2570</dt><dd>รอบชิงที่มหาวิทยาลัยหอการค้าไทย</dd></div>
 </dl>
-<a class="reg" href="https://codeleagues.com/haic/" target="_blank" rel="noopener">ดูรายละเอียดและสมัคร</a>
+<a class="btn reg" href="https://codeleagues.com/haic/" target="_blank" rel="noopener">ดูรายละเอียดและสมัคร</a>
 <p class="note">ความคืบหน้าเก็บไว้ในเครื่องของแต่ละคน เพื่อนจะไม่เห็นของกัน เว็บนี้ทำขึ้นเองเพื่อใช้เรียน ไม่ใช่เว็บทางการของผู้จัด</p>
 </div></footer>
 
