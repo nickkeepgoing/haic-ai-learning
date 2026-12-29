@@ -111,19 +111,27 @@ const fallback=st=>`<div class="fb">${bossSvg(WORLDS[st.w].boss)}</div>`;
 /* ---------- สร้างหน้า ---------- */
 const ext='target="_blank" rel="noopener"';
 const langTxt=l=>l==='EN'?'อังกฤษ':l;
-$('lvs').innerHTML=LEVELS.map((t,i)=>`<label><input type="radio" name="lv" id="lv${i}" value="${i}"><span><b>${i+1}</b>${t}</span></label>`).join('');
+const ICON={
+ play:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>',
+ check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8 4.2a.75.75 0 0 1 0 1.1l-7 7a.75.75 0 0 1-1.1 0l-3.5-3.5a.75.75 0 1 1 1.1-1.1l2.95 2.97 6.45-6.47a.75.75 0 0 1 1.1 0z" fill="currentColor"/></svg>'
+};
+$('lvs').innerHTML=LEVELS.map((t,i)=>`<label><input type="radio" name="lv" id="lv${i}" value="${i}"><span><i aria-hidden="true"></i>${t}</span></label>`).join('');
+$('tabs').innerHTML=WORLDS.map((w,i)=>`<li><a href="#w${i}" id="tb${i}">โลก ${i+1}<span class="counter" id="tc${i}"></span></a></li>`).join('');
 $('lineup').innerHTML=WORLDS.map((w,i)=>`<li><a href="#w${i}" class="lu" id="lu${i}">${bossSvg(w.boss)}<span class="lu-n">${w.bossName}</span><span class="hp mini" aria-hidden="true"></span></a></li>`).join('');
 $('worlds').innerHTML=WORLDS.map((w,i)=>`<section class="world" id="w${i}" aria-labelledby="wt${i}">
+<div class="whead"><span class="label accent">โลก ${i+1}</span><h2 id="wt${i}">${w.name}</h2><span class="wdate">${w.dates}</span></div>
+<div class="wbody">
 <div class="bosscard" id="bc${i}">
- <p class="wn">โลก ${i+1} · ${w.dates}</p>
- <h2 id="wt${i}">${w.name}</h2>
- <div class="arena">${bossSvg(w.boss)}<p class="say"><b>${w.bossName}:</b> “${w.line}”</p></div>
+ <div class="arena">${bossSvg(w.boss)}</div>
+ <div class="say"><p class="say-h"><b>${w.bossName}</b> พูดว่า</p><p>“${w.line}”</p></div>
  <div class="hpwrap"><span class="hpl">HP</span><span class="hp" aria-hidden="true"></span><span class="hpn"></span></div>
 </div>
 <ol class="stages">${w.stages.map(st=>{const y=yt(st);return`<li><button class="card" id="s-${st.id}" data-id="${st.id}" type="button">
- <span class="th">${y?`<img src="https://i.ytimg.com/vi/${y.thumb}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">`:fallback(st)}<span class="stamp">ผ่าน!</span><span class="skip" hidden>ข้ามได้</span></span>
- <span class="meta"><span class="no">ด่าน ${st.n}</span><span class="lg">${langTxt(st.lang)}</span></span>
- <span class="nm">${st.name}</span></button></li>`}).join('')}</ol></section>`).join('');
+ <span class="th">${y?`<img src="https://i.ytimg.com/vi/${y.thumb}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">`:fallback(st)}</span>
+ <span class="cbody"><span class="nm">${st.name}</span>
+ <span class="meta"><span class="label">ด่าน ${st.n}</span><span class="label">${langTxt(st.lang)}</span><span class="label green stamp">${ICON.check}ผ่านแล้ว</span><span class="label yellow skip" hidden>ข้ามได้</span></span></span></button></li>`}).join('')}</ol>
+</div></section>`).join('');
+$('goIcon').innerHTML=ICON.play;
 
 // ภาพปกโหลดไม่ได้ → วาดแทน (ytimg ส่งภาพเทา 120px ถ้าไม่มีคลิป)
 document.querySelectorAll('.th img').forEach(img=>{
@@ -144,7 +152,9 @@ function draw(){
   $('bc'+i).classList.toggle('dead',dead);$('lu'+i).classList.toggle('dead',dead);
   $('bc'+i).querySelector('.hp').innerHTML=hpBar(left,max);
   $('lu'+i).querySelector('.hp').innerHTML=hpBar(left,max);
-  $('bc'+i).querySelector('.hpn').textContent=dead?'แพ้แล้ว!':`${left}/${max}`;
+  $('bc'+i).querySelector('.hpn').textContent=dead?'แพ้แล้ว':`${left}/${max}`;
+  $('tc'+i).textContent=dead?'✓':left;
+  $('tb'+i).classList.toggle('won',dead);
   $('lu'+i).setAttribute('aria-label',`${w.bossName} เหลือ HP ${left} จาก ${max}${dead?' แพ้แล้ว':''} ไปที่โลก ${i+1}`);
  });
  for(const x of all){
@@ -153,8 +163,9 @@ function draw(){
   e.querySelector('.skip').hidden=!sk;
   e.setAttribute('aria-label',`ด่าน ${x.n}: ${x.name} (${langTxt(x.lang)})${d?' ผ่านแล้ว':''}${sk?' ข้ามได้ถ้ามั่นใจแล้ว':''}`);
  }
- $('count').textContent=`ผ่านแล้ว ${n} จาก ${all.length} ด่าน`;
- $('goNo').textContent=nx?`เล่นต่อ · ด่าน ${nx.n}`:'ปราบครบทุกตัวแล้ว!';
+ $('count').innerHTML=`ผ่านแล้ว <b>${n}</b> จาก ${all.length} ด่าน`;
+ $('prog').innerHTML=all.map(x=>`<i class="${s.done[x.id]?'on':''}"></i>`).join('');
+ $('goNo').textContent=nx?`ด่านต่อไป · ด่าน ${nx.n} · โลก ${nx.w+1}`:'ปราบครบทุกตัวแล้ว!';
  $('goName').textContent=nx?nx.name:'ซ้อมโจทย์เก่าอีกรอบ';
  $('go').dataset.id=nx?nx.id:'mock';
  $('lv'+s.lv).checked=true;
@@ -162,7 +173,7 @@ function draw(){
 
 /* ---------- นับวันถึงวันแข่ง ---------- */
 const days=Math.ceil((EXAM-Date.now())/864e5);
-$('days').innerHTML=days>0?`อีก <b>${days}</b> วัน`:'<b>วันนี้!</b>';
+$('days').innerHTML=days>0?`เหลืออีก <b>${days}</b> วัน`:'<b>วันนี้!</b>';
 
 /* ---------- หน้าต่างด่าน ---------- */
 const dlg=$('dlg');let cur=null,opener=null;
@@ -185,7 +196,7 @@ function openStage(id,from){
 function drawDone(){
  const d=!!s.done[cur.id],b=$('dDone');
  b.setAttribute('aria-pressed',d);
- b.textContent=d?'✓ ผ่านแล้ว (กดเพื่อยกเลิก)':'ผ่านด่านนี้แล้ว';
+ b.innerHTML=d?`${ICON.check}ผ่านแล้ว · กดเพื่อยกเลิก`:`${ICON.check}ผ่านด่านนี้แล้ว`;
  $('dMsg').textContent=d?`${WORLDS[cur.w].bossName} โดนไป 1 ที!`:'';
 }
 $('dDone').addEventListener('click',()=>{
@@ -206,7 +217,15 @@ document.addEventListener('change',e=>{if(e.target.name==='lv'){s.lv=+e.target.v
 /* ---------- ธีมสว่าง / มืด (จำไว้ในเครื่อง) ---------- */
 const root=document.documentElement,tb=$('theme');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-const drawTheme=()=>{const d=isDark();tb.setAttribute('aria-pressed',d);tb.querySelector('span').textContent=d?'โหมดมืด':'โหมดสว่าง'};
+const SUN='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13zM2.34 2.34a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.06L2.34 3.4a.75.75 0 0 1 0-1.06zm9.2 9.2a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 1 1-1.06 1.06l-1.06-1.06a.75.75 0 0 1 0-1.06zM0 8a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5H.75A.75.75 0 0 1 0 8zm13 0a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5A.75.75 0 0 1 13 8zM2.34 13.66a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 0 1 1.06 1.06L3.4 13.66a.75.75 0 0 1-1.06 0zm9.2-9.2a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 1 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06 0z"/></svg>';
+const MOON='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.6 1.1a.75.75 0 0 1 .92-.6 7.5 7.5 0 1 1-9.02 9.02.75.75 0 0 1 1.02-.86A5.5 5.5 0 0 0 9.84 2a.75.75 0 0 1-.24-.9z"/></svg>';
+const drawTheme=()=>{const d=isDark();tb.setAttribute('aria-pressed',d);tb.innerHTML=(d?MOON:SUN)+`<span>${d?'มืด':'สว่าง'}</span>`};
 tb.addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem(TKEY,root.dataset.theme)}catch(e){}drawTheme()});
 drawTheme();
 draw();
+
+/* ---------- แท็บโลกที่กำลังดูอยู่ ---------- */
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('#tabs a').forEach(a=>a.removeAttribute('aria-current'));$('tb'+e.target.id.slice(1)).setAttribute('aria-current','location')}}),{rootMargin:'-45% 0px -50% 0px'});
+ WORLDS.forEach((w,i)=>io.observe($('w'+i)));
+}
