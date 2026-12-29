@@ -11,6 +11,16 @@ export const LESSON_IDS = new Set(ALL_LESSONS.map((l) => l.id));
 export const getLesson = (id: string) => ALL_LESSONS.find((l) => l.id === id);
 export const getCourse = (id: string) => COURSES.find((c) => c.id === id);
 
+/** ค้นหาบทเรียน: ต้องพบทุกคำที่พิมพ์ บทที่ชื่อตรงมาก่อน (ไม่พิมพ์อะไร = ทุกบท) */
+export function searchLessons(q: string): FlatLesson[] {
+  const words = q.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
+  const inName = (l: FlatLesson) => words.every((w) => l.name.toLowerCase().includes(w));
+  return ALL_LESSONS.filter((l) => {
+    const text = [l.name, l.title, l.by, l.todo, l.course.name].join(" ").toLowerCase();
+    return words.every((w) => text.includes(w));
+  }).sort((a, b) => Number(inName(b)) - Number(inName(a)));
+}
+
 /* ---------- YouTube ---------- */
 export type Video = { videoId?: string; listId?: string; thumbId?: string; embed: string; watch: string };
 
@@ -40,6 +50,11 @@ export const thumbUrl = (l: Lesson) => {
   const v = parseVideo(l);
   return v?.thumbId ? `https://i.ytimg.com/vi/${v.thumbId}/hqdefault.jpg` : null;
 };
+
+/** ความยาวคลิป เช่น 25 นาที, 4 ชม., 25 ชม. 37 นาที */
+export const fmtMins = (m?: number) =>
+  !m ? undefined : m < 60 ? `${m} นาที` : `${Math.floor(m / 60)} ชม.${m % 60 ? ` ${m % 60} นาที` : ""}`;
+export const courseBy = (c: Course) => [...new Set(c.lessons.map((l) => l.by))].join(", ");
 
 /* ---------- สถานะบทเรียน ---------- */
 export type LessonProgress = { startedAt?: number; doneAt?: number };

@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { COURSES, LEVELS, type Level } from "@/data/courses";
 import { api } from "@/lib/client";
-import { CourseArt } from "@/components/CourseArt";
-import { RouteMap } from "@/components/RouteMap";
+import { parseVideo, thumbUrl } from "@/lib/content";
+import { Thumb } from "@/components/Thumb";
 import { IconAlert, IconSpinner } from "@/components/Icons";
 
 /** เข้าสู่ระบบ / สมัครครั้งแรก ด้วย รหัสทีม + ชื่อเล่น + PIN 6 หลัก */
@@ -45,13 +45,17 @@ export function AuthForm() {
 
   return (
     <div className="auth">
-      <section className="hero auth-hero">
-        <h1>เรียน AI ไปแข่ง HAIC</h1>
-        <p className="auth-lead">คอร์สเรียน 4 คอร์ส 15 บท ความคืบหน้าบันทึกไว้ในบัญชี เปิดเครื่องไหนก็เรียนต่อได้</p>
-        <ol className="auth-courses">
-          {COURSES.map((c) => <li key={c.id} data-course={c.id}><span className="art-chip"><CourseArt id={c.id} /></span>{c.name}</li>)}
+      <section className="auth-intro">
+        <h1>เรียน AI เพื่อเตรียมแข่ง HAIC</h1>
+        <p>คอร์สเรียนฟรีจากคลิปที่คัดมาแล้ว เรียงตั้งแต่ Python พื้นฐานจนถึงซ้อมทำโจทย์จริง เปิดเครื่องไหนก็เรียนต่อได้</p>
+        <ol>
+          {COURSES.map((c) => (
+            <li key={c.id}>
+              <Thumb src={thumbUrl(c.lessons[0])} label="บทฝึก" practice={!parseVideo(c.lessons[0])} />
+              <span><b>{c.name}</b><small>{c.lessons.length} บทเรียน · {c.dates}</small></span>
+            </li>
+          ))}
         </ol>
-        <RouteMap prog={{}} narrowOnly />
       </section>
       <div className="auth-card">
         <div className="tabs" role="tablist" aria-label="เลือกวิธีเข้าใช้">

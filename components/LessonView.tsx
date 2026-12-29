@@ -2,13 +2,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Level } from "@/data/courses";
-import { getLesson, isSkippable, parseVideo, statusOf, STATUS_LABEL, thumbUrl, type LessonProgress, type ProgressMap } from "@/lib/content";
+import { fmtMins, getLesson, isSkippable, parseVideo, statusOf, STATUS_LABEL, thumbUrl, type LessonProgress, type ProgressMap } from "@/lib/content";
 import { api } from "@/lib/client";
-import { CourseArt } from "@/components/CourseArt";
 import { Thumb } from "@/components/Thumb";
 import { SaveState, type Save } from "@/components/SaveState";
 import {
-  IconCheck, IconCheckCircle, IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal, IconLink, IconNote, IconTask, IconVideo,
+  IconCheck, IconCheckCircle, IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal, IconLink, IconVideo,
 } from "@/components/Icons";
 
 type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; prevId?: string; nextId?: string };
@@ -51,7 +50,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
         <Link href={`/courses/${course.id}`}>{course.name}</Link>
       </nav>
 
-      <div className="lesson-layout" data-course={course.id}>
+      <div className="lesson-layout">
         <div className="lesson-top">
           {video ? (
             <div className="player">
@@ -65,7 +64,6 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
             </div>
           ) : (
             <div className="practice">
-              <CourseArt id={course.id} className="hero-art" />
               <h2>บทฝึก: ลงมือทำจริง</h2>
               <p>บทนี้ไม่มีคลิป ใช้โจทย์เก่าจาก GitHub ฝึกทำแบบจับเวลา</p>
             </div>
@@ -74,8 +72,10 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
           <div className="lesson-head">
             <h1>{lesson.name}</h1>
             <div className="lesson-meta">
-              <span className="badge">บทที่ {lesson.indexInCourse + 1} จาก {course.lessons.length}</span>
-              <span className="badge">{video ? `คลิปภาษา${lesson.lang}` : "บทฝึก"}</span>
+              <span>บทที่ {lesson.indexInCourse + 1} จาก {course.lessons.length}</span>
+              <span>{lesson.by}</span>
+              <span>{fmtMins(lesson.mins) ?? "เพลย์ลิสต์"}</span>
+              <span>{video ? `ภาษา${lesson.lang}` : "บทฝึก"}</span>
               <span className={`badge${st === "done" ? " badge-done" : st === "started" ? " badge-started" : ""}`}>
                 {st === "done" && <IconCheck />}
                 {STATUS_LABEL[st]}
@@ -84,16 +84,19 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
             </div>
             <p className="lesson-clip">{lesson.title}</p>
             <div className="lesson-actions">
+              {st === "done" && nextId && (
+                <Link className="btn btn-primary" href={`/lessons/${nextId}`}>ไปบทถัดไป <IconChevronRight /></Link>
+              )}
               <button
                 type="button"
-                className={`btn btn-lg ${st === "done" ? "btn-done" : "btn-primary"}`}
+                className={`btn ${st === "done" ? "btn-done" : "btn-primary"}`}
                 aria-pressed={st === "done"}
                 onClick={() => toggleDone()}
                 disabled={doneSave === "saving"}
               >
                 {st === "done" ? <><IconCheckCircle /> เรียนจบแล้ว · กดเพื่อยกเลิก</> : <><IconCheck /> เรียนจบบทนี้</>}
               </button>
-              <a className="btn btn-lg" href={lesson.url} target="_blank" rel="noopener noreferrer">
+              <a className="btn" href={lesson.url} target="_blank" rel="noopener noreferrer">
                 <IconExternal /> {video ? "เปิดใน YouTube" : "เปิดโจทย์ใน GitHub"}
               </a>
               <SaveState state={doneSave} onRetry={() => toggleDone(st !== "done")} />
@@ -107,13 +110,13 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
 
         <div className="lesson-content">
           <section className="block" aria-labelledby="task-h">
-            <h2 id="task-h"><IconTask /> ลองทำ</h2>
+            <h2 id="task-h">ลองทำ</h2>
             <p className="task">{lesson.todo}</p>
           </section>
 
           {lesson.more.length > 0 && (
             <section className="block" aria-labelledby="more-h">
-              <h2 id="more-h"><IconVideo /> {video ? "คลิปเพิ่มเติม" : "โจทย์เพิ่มเติม"}</h2>
+              <h2 id="more-h">{video ? "คลิปเพิ่มเติม" : "โจทย์เพิ่มเติม"}</h2>
               <ul className="more-list">
                 {lesson.more.map((m) => {
                   const mv = parseVideo({ ...lesson, url: m.url, thumb: undefined });
@@ -190,10 +193,13 @@ function Toc({ current, prog, level, pct, done }: { current: string; prog: Progr
                   <span className={`st-icon${s === "done" ? " is-done" : s === "started" ? " is-started" : ""}`} aria-hidden="true">
                     {s === "done" ? <IconCheck /> : i + 1}
                   </span>
+                  <Thumb src={thumbUrl(l)} label="" practice={!parseVideo(l)} time={fmtMins(l.mins)} />
                   <span>
                     <b>{l.name}</b>
                     <small>
-                      <span>{STATUS_LABEL[s]}</span>
+                      <span>{l.by}</span>
+                      {!l.mins && <span>· เพลย์ลิสต์</span>}
+                      {s !== "new" && <span>· {STATUS_LABEL[s]}</span>}
                       {isSkippable(l, level, prog[l.id]) && <span>· ข้ามได้</span>}
                     </small>
                   </span>
@@ -250,7 +256,7 @@ function Notes({ lessonId, initial }: { lessonId: string; initial: string }) {
 
   return (
     <section className="block note-box" aria-labelledby="note-h">
-      <h2 id="note-h"><IconNote /> โน้ตของฉัน</h2>
+      <h2 id="note-h">โน้ตของฉัน</h2>
       <label htmlFor="note" className="visually-hidden">โน้ตของฉันสำหรับบทนี้</label>
       <textarea id="note" value={text} onChange={(e) => onChange(e.target.value)} onBlur={() => { clearTimeout(timer.current); save(); }} maxLength={5000} placeholder="จดสิ่งที่ได้เรียน คำถาม หรือโค้ดที่อยากจำไว้" />
       <div className="note-foot">

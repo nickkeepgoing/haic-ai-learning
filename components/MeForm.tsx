@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { LEVELS, type Level } from "@/data/courses";
 import { recommendedStart } from "@/lib/content";
-import { api } from "@/lib/client";
+import { api, logout } from "@/lib/client";
 import { SaveState, type Save } from "@/components/SaveState";
 
 /** เปลี่ยนพื้นฐาน (บันทึกทันที) และออกจากระบบ */
@@ -24,11 +24,6 @@ export function MeForm({ level: initial }: { level: Level }) {
       return setSave("error");
     }
     setSave("saved");
-  };
-  const logout = async () => {
-    setOut(true);
-    await api("/api/auth/logout", "POST");
-    window.location.href = "/login";
   };
   const start = recommendedStart(level);
 
@@ -54,7 +49,7 @@ export function MeForm({ level: initial }: { level: Level }) {
       <section className="me-section" aria-labelledby="out-h">
         <h2 id="out-h">ออกจากระบบ</h2>
         <p>ความคืบหน้าและโน้ตเก็บไว้ในบัญชี เข้าใหม่จากเครื่องไหนก็ได้ด้วยรหัสทีม ชื่อเล่น และ PIN</p>
-        <button className="btn" onClick={logout} disabled={out}>{out ? "กำลังออก…" : "ออกจากระบบ"}</button>
+        <button className="btn" onClick={() => { setOut(true); logout(); }} disabled={out}>{out ? "กำลังออก…" : "ออกจากระบบ"}</button>
       </section>
     </div>
   );

@@ -1,26 +1,25 @@
 import Link from "next/link";
-import { COURSES, type Course } from "@/data/courses";
-import { percent, type ProgressMap } from "@/lib/content";
-import { CourseArt } from "@/components/CourseArt";
+import type { Course } from "@/data/courses";
+import { courseBy, doneCount, parseVideo, percent, thumbUrl, type ProgressMap } from "@/lib/content";
+import { Thumb } from "@/components/Thumb";
 
-/** การ์ดคอร์ส: ภาพปก ชื่อ จำนวนบท และ % ที่เรียนแล้ว */
-export function CourseCard({ c, prog, showSummary }: { c: Course; prog: ProgressMap; showSummary?: boolean }) {
+/** คอร์ส 1 รายการ: การ์ด (หน้าแรก) หรือแถวยาวพร้อมคำอธิบาย (หน้าคอร์สทั้งหมด) */
+export function CourseCard({ c, prog, row }: { c: Course; prog: ProgressMap; row?: boolean }) {
   const p = percent(prog, c.lessons);
+  const progress = p > 0
+    ? <div className="prog"><div className={`bar${p === 100 ? " is-done" : ""}`} aria-hidden="true"><span style={{ width: `${p}%` }} /></div><span>เรียนจบ {doneCount(prog, c.lessons)}/{c.lessons.length} บท</span></div>
+    : <p className="muted">ยังไม่เริ่ม</p>;
   return (
-    <Link href={`/courses/${c.id}`} className="course-card" data-course={c.id}>
-      <span className="cover">
-        <span className="cover-no">คอร์สที่ {COURSES.indexOf(c) + 1}</span>
-        <CourseArt id={c.id} />
-      </span>
-      <div className="course-body">
+    <Link href={`/courses/${c.id}`} className={row ? "course-row" : "card"}>
+      <Thumb src={thumbUrl(c.lessons[0])} label={c.name} practice={!parseVideo(c.lessons[0])} />
+      <div className="card-body">
         <h3>{c.name}</h3>
-        <p className="course-sub">{c.lessons.length} บทเรียน · {c.dates}</p>
-        {showSummary && <p className="course-summary">{c.summary}</p>}
-        <div className="course-prog">
-          <div className={`bar${p === 100 ? " is-done" : ""}`} aria-hidden="true"><span style={{ width: `${p}%` }} /></div>
-          <span>{p}%<span className="visually-hidden"> เรียนแล้ว</span></span>
-        </div>
+        {row && <p>{c.summary}</p>}
+        <p className="muted clamp">{courseBy(c)}</p>
+        <p className="muted">{c.lessons.length} บทเรียน · {c.dates}</p>
+        {!row && progress}
       </div>
+      {row && <div className="row-side">{progress}</div>}
     </Link>
   );
 }

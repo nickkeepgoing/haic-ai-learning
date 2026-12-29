@@ -24,12 +24,11 @@ export const IconExternal = (p: P) => base(<><path d="M14 4h6v6" /><path d="M20 
 export const IconSun = (p: P) => base(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>, p);
 export const IconMoon = (p: P) => base(<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" />, p);
 export const IconCode = (p: P) => base(<><path d="m8 8-4 4 4 4M16 8l4 4-4 4" /><path d="m13.5 5-3 14" /></>, p);
-export const IconTask = (p: P) => base(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="m8 12 2.5 2.5L16 9" /></>, p);
 export const IconVideo = (p: P) => base(<><rect x="2.5" y="5" width="19" height="14" rx="3" /><path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor" /></>, p);
 export const IconLink = (p: P) => base(<><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12 6.3" /><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.6-1.6" /></>, p);
-export const IconNote = (p: P) => base(<><path d="M5 3h10l4 4v14H5z" /><path d="M15 3v4h4M8.5 12h7M8.5 16h5" /></>, p);
 export const IconAlert = (p: P) => base(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></>, p);
-export const IconCalendar = (p: P) => base(<><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>, p);
 export const IconUpload = (p: P) => base(<><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></>, p);
+export const IconSearch = (p: P) => base(<><circle cx="11" cy="11" r="7" /><path d="m20.5 20.5-4.5-4.5" /></>, p);
+export const IconUser = (p: P) => base(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>, p);
+export const IconLogout = (p: P) => base(<><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5" /><path d="M9.5 12H20M16 8l4 4-4 4" /></>, p);
 export const IconSpinner = (p: P) => base(<path d="M12 3a9 9 0 1 0 9 9" />, { ...p, className: `spin ${p.className ?? ""}` });
-export const IconLogo = (p: P) => base(<><path d="M4 19V5l8 7 8-7v14" /></>, p);

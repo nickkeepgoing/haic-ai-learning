@@ -15,3 +15,9 @@ export async function api<T = { ok: boolean }>(path: string, method: string, dat
     return { ok: false, error: "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง" } as T & { ok: boolean; error?: string };
   }
 }
+
+/** ออกจากระบบ แล้วกลับไปหน้าเข้าสู่ระบบ */
+export async function logout() {
+  await api("/api/auth/logout", "POST");
+  window.location.href = "/login";
+}
