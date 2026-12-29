@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Level } from "@/data/courses";
 import { getLesson, isSkippable, parseVideo, statusOf, STATUS_LABEL, thumbUrl, type LessonProgress, type ProgressMap } from "@/lib/content";
 import { api } from "@/lib/client";
+import { CourseArt } from "@/components/CourseArt";
 import { Thumb } from "@/components/Thumb";
 import { SaveState, type Save } from "@/components/SaveState";
 import {
-  IconCheck, IconCheckCircle, IconChevronDown, IconChevronLeft, IconChevronRight, IconCode, IconExternal, IconLink, IconNote, IconTask, IconVideo,
+  IconCheck, IconCheckCircle, IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal, IconLink, IconNote, IconTask, IconVideo,
 } from "@/components/Icons";
 
 type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; prevId?: string; nextId?: string };
@@ -50,7 +51,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
         <Link href={`/courses/${course.id}`}>{course.name}</Link>
       </nav>
 
-      <div className="lesson-layout">
+      <div className="lesson-layout" data-course={course.id}>
         <div className="lesson-top">
           {video ? (
             <div className="player">
@@ -64,7 +65,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
             </div>
           ) : (
             <div className="practice">
-              <IconCode />
+              <CourseArt id={course.id} className="hero-art" />
               <h2>บทฝึก: ลงมือทำจริง</h2>
               <p>บทนี้ไม่มีคลิป ใช้โจทย์เก่าจาก GitHub ฝึกทำแบบจับเวลา</p>
             </div>

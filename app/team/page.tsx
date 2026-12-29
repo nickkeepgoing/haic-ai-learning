@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requirePageUser } from "@/lib/page";
 import { teamSummary } from "@/lib/store";
 import { ALL_LESSONS, fmtDate, getLesson } from "@/lib/content";
+import { HeroHills } from "@/components/RouteMap";
 import { IconUsers } from "@/components/Icons";
 
 export const metadata: Metadata = { title: "ทีม" };
@@ -14,12 +15,11 @@ export default async function TeamPage() {
   const others = members.filter((m) => !m.isMe).length;
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>ทีมของฉัน</h1>
-          <p>สมาชิก {members.length} คน เรียงตามชื่อ ไม่ได้จัดอันดับ</p>
-        </div>
-      </div>
+      <section className="hero hilly">
+        <HeroHills />
+        <h1>ทีมของฉัน</h1>
+        <p>สมาชิก {members.length} คน เรียงตามชื่อ ไม่ได้จัดอันดับ</p>
+      </section>
       {others === 0 && (
         <section className="state" style={{ marginBottom: 20 }}>
           <IconUsers />

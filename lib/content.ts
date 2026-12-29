@@ -64,6 +64,9 @@ export function continueLesson(prog: ProgressMap, level: Level, lastLesson?: str
   const last = lastLesson ? getLesson(lastLesson) : undefined;
   if (last && statusOf(prog[last.id]) !== "done") return last;
   const todo = ALL_LESSONS.filter((l) => statusOf(prog[l.id]) !== "done");
+  // บทล่าสุดเรียนจบแล้ว: ไปบทถัดจากบทนั้นก่อน
+  const after = last && todo.find((l) => l.n > last.n && l.start >= level);
+  if (after) return after;
   return todo.find((l) => l.start >= level) ?? todo[0] ?? null;
 }
 

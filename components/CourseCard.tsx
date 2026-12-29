@@ -1,14 +1,17 @@
 import Link from "next/link";
-import type { Course } from "@/data/courses";
-import { parseVideo, percent, thumbUrl, type ProgressMap } from "@/lib/content";
-import { Thumb } from "@/components/Thumb";
+import { COURSES, type Course } from "@/data/courses";
+import { percent, type ProgressMap } from "@/lib/content";
+import { CourseArt } from "@/components/CourseArt";
 
 /** การ์ดคอร์ส: ภาพปก ชื่อ จำนวนบท และ % ที่เรียนแล้ว */
 export function CourseCard({ c, prog, showSummary }: { c: Course; prog: ProgressMap; showSummary?: boolean }) {
   const p = percent(prog, c.lessons);
   return (
-    <Link href={`/courses/${c.id}`} className="course-card">
-      <Thumb src={thumbUrl(c.lessons[0])} label={c.name} practice={!parseVideo(c.lessons[0])} />
+    <Link href={`/courses/${c.id}`} className="course-card" data-course={c.id}>
+      <span className="cover">
+        <span className="cover-no">คอร์สที่ {COURSES.indexOf(c) + 1}</span>
+        <CourseArt id={c.id} />
+      </span>
       <div className="course-body">
         <h3>{c.name}</h3>
         <p className="course-sub">{c.lessons.length} บทเรียน · {c.dates}</p>

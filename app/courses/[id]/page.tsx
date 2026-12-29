@@ -5,6 +5,7 @@ import { COURSES } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
 import { fmtDateTime, getCourse, isSkippable, parseVideo, percent, statusOf, STATUS_LABEL, thumbUrl } from "@/lib/content";
+import { CourseArt } from "@/components/CourseArt";
 import { Thumb } from "@/components/Thumb";
 import { IconCalendar, IconCheck, IconChevronRight } from "@/components/Icons";
 
@@ -30,7 +31,8 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         <IconChevronRight />
         <span aria-current="page">{course.name}</span>
       </nav>
-      <header className="course-head">
+      <header className="hero course-head" data-course={course.id}>
+        <CourseArt id={course.id} className="hero-art" />
         <p className="eyebrow">คอร์สที่ {idx + 1} จาก {COURSES.length}</p>
         <h1>{course.name}</h1>
         <p className="course-desc">{course.summary}</p>
@@ -49,7 +51,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           const v = parseVideo(l);
           return (
             <li key={l.id}>
-              <Link href={`/lessons/${l.id}`} className="lesson-row">
+              <Link href={`/lessons/${l.id}`} className="lesson-row" data-course={course.id}>
                 <Thumb src={thumbUrl(l)} label={l.name} practice={!v} />
                 <span className="lesson-row-body">
                   <small>บทที่ {i + 1} · {v ? `คลิปภาษา${l.lang}` : "บทฝึก"}</small>

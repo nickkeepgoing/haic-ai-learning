@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { COMPETITION, EXAM_DATE } from "@/data/courses";
 import { daysLeft, fmtDate } from "@/lib/content";
+import { HeroHills } from "@/components/RouteMap";
 import { IconExternal } from "@/components/Icons";
 
 export const metadata: Metadata = { title: "ข้อมูลการแข่ง" };
@@ -9,24 +10,25 @@ export default function CompetitionPage() {
   const days = daysLeft();
   return (
     <>
-      <div className="page-head">
+      <section className="hero hilly comp-hero">
+        <HeroHills />
         <div>
           <h1>HAIC คืออะไร</h1>
+          <p className="comp-about">{COMPETITION.about}</p>
+          <a className="btn btn-lg btn-on-color" href={COMPETITION.registerUrl} target="_blank" rel="noopener noreferrer">
+            <IconExternal /> ดูรายละเอียดและสมัคร
+          </a>
         </div>
-        <p className="countdown">
-          {days > 0 ? <>เหลืออีก <b>{days}</b> วัน ถึงวันคัดเลือก {fmtDate(EXAM_DATE + 1)}</> : <b>ถึงวันคัดเลือกแล้ว</b>}
+        <p className="sun sun-lg">
+          {days > 0 ? <><span>เหลืออีก</span><b>{days}</b><span>วัน ถึงวันคัดเลือก<br />{fmtDate(EXAM_DATE + 1)}</span></> : <span>ถึงวันคัดเลือกแล้ว</span>}
         </p>
-      </div>
-      <p className="comp-about">{COMPETITION.about}</p>
-      <h2 style={{ marginTop: 32 }}>วันสำคัญ</h2>
+      </section>
+      <h2 className="list-title">วันสำคัญ</h2>
       <ol className="timeline">
         {COMPETITION.dates.map((d) => (
           <li key={d.date}><b>{d.date}</b>{d.label}</li>
         ))}
       </ol>
-      <a className="btn btn-primary btn-lg" href={COMPETITION.registerUrl} target="_blank" rel="noopener noreferrer">
-        <IconExternal /> ดูรายละเอียดและสมัคร
-      </a>
       <p className="disclaimer">{COMPETITION.disclaimer}</p>
     </>
   );

@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
-import { LEVELS, type Level } from "@/data/courses";
+import { COURSES, LEVELS, type Level } from "@/data/courses";
 import { api } from "@/lib/client";
+import { CourseArt } from "@/components/CourseArt";
+import { RouteMap } from "@/components/RouteMap";
 import { IconAlert, IconSpinner } from "@/components/Icons";
 
 /** เข้าสู่ระบบ / สมัครครั้งแรก ด้วย รหัสทีม + ชื่อเล่น + PIN 6 หลัก */
@@ -43,9 +45,15 @@ export function AuthForm() {
 
   return (
     <div className="auth">
-      <div className="auth-card">
+      <section className="hero auth-hero">
         <h1>เรียน AI ไปแข่ง HAIC</h1>
         <p className="auth-lead">คอร์สเรียน 4 คอร์ส 15 บท ความคืบหน้าบันทึกไว้ในบัญชี เปิดเครื่องไหนก็เรียนต่อได้</p>
+        <ol className="auth-courses">
+          {COURSES.map((c) => <li key={c.id} data-course={c.id}><span className="art-chip"><CourseArt id={c.id} /></span>{c.name}</li>)}
+        </ol>
+        <RouteMap prog={{}} narrowOnly />
+      </section>
+      <div className="auth-card">
         <div className="tabs" role="tablist" aria-label="เลือกวิธีเข้าใช้">
           {tab("login", "เข้าสู่ระบบ")}
           {tab("signup", "สมัครครั้งแรก")}

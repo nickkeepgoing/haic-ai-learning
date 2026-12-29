@@ -33,7 +33,7 @@ export function MeForm({ level: initial }: { level: Level }) {
   const start = recommendedStart(level);
 
   return (
-    <>
+    <div className="me-grid">
       <section className="me-section" aria-labelledby="lv-h">
         <h2 id="lv-h">พื้นฐานของฉัน</h2>
         <p>ใช้แนะนำบทเริ่มต้น บทที่ง่ายกว่าระดับนี้จะขึ้นว่า &ldquo;ข้ามได้&rdquo; เปลี่ยนได้ทุกเมื่อ</p>
@@ -56,6 +56,6 @@ export function MeForm({ level: initial }: { level: Level }) {
         <p>ความคืบหน้าและโน้ตเก็บไว้ในบัญชี เข้าใหม่จากเครื่องไหนก็ได้ด้วยรหัสทีม ชื่อเล่น และ PIN</p>
         <button className="btn" onClick={logout} disabled={out}>{out ? "กำลังออก…" : "ออกจากระบบ"}</button>
       </section>
-    </>
+    </div>
   );
 }
