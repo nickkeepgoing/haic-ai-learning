@@ -70,7 +70,7 @@ export async function setLevel(userId: string, level: Level) {
 }
 
 /** นำเข้าข้อมูลเก่าจาก localStorage "haic-clips-v1" ({lv, done:{id:true}}) */
-export async function importLegacy(userId: string, done: string[], level?: Level) {
+export async function importLegacy(userId: string, done: string[]) {
   const prog = await getProgress(userId);
   const now = Date.now();
   const add: Record<string, string> = {};
@@ -81,7 +81,6 @@ export async function importLegacy(userId: string, done: string[], level?: Level
     n++;
   }
   if (n) await db().hset(`prog:${userId}`, add);
-  if (level !== undefined) await setLevel(userId, level);
   return n;
 }
 

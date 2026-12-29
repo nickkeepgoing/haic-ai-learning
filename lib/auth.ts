@@ -109,8 +109,9 @@ export type LoginResult = { ok: true; userId: string } | { ok: false; reason: "i
 
 export async function checkLogin(teamId: string, nick: string, pin: string): Promise<LoginResult> {
   const failKey = `rl:fail:${teamId}:${sha(nick.toLowerCase())}`;
-  const fails = Number((await db().get(failKey)) ?? 0);
-  if (fails >= MAX_FAILS) return { ok: false, reason: "locked" };
+  // นับก่อนตรวจ PIN เพื่อไม่ให้ยิงหลายคำขอพร้อมกันแล้วหลุดตัวนับ (ใส่ถูกแล้วล้างตัวนับ)
+  const n = await db().incr(failKey, LOCK_SECONDS);
+  if (n > MAX_FAILS) return { ok: false, reason: "locked" };
   const id = await db().get(nickKey(teamId, nick));
   const stored = id ? await db().hget(`user:${id}`, "pin") : null;
   // ตรวจ PIN เสมอ แม้ไม่มีผู้ใช้ เพื่อไม่ให้เดาได้จากเวลาตอบกลับ
@@ -119,7 +120,6 @@ export async function checkLogin(teamId: string, nick: string, pin: string): Pro
     await db().del(failKey);
     return { ok: true, userId: id };
   }
-  const n = await db().incr(failKey, LOCK_SECONDS);
   return n >= MAX_FAILS ? { ok: false, reason: "locked" } : { ok: false, reason: "invalid", left: MAX_FAILS - n };
 }
 

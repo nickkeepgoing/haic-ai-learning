@@ -41,7 +41,14 @@ function upstash(url: string, token: string): DB {
     },
     hget: (k, f) => r.hget<string>(k, f),
     hset: async (k, v) => void (await r.hset(k, v)),
-    hgetall: async (k) => (await r.hgetall<Record<string, string>>(k)) ?? {},
+    async hgetall(k) {
+      // automaticDeserialization: false ทำให้ Upstash คืน [field, value, field, value, ...] แทน object
+      const res = (await r.hgetall(k)) as unknown as string[] | Record<string, string> | null;
+      if (!Array.isArray(res)) return res ?? {};
+      const out: Record<string, string> = {};
+      for (let i = 0; i < res.length; i += 2) out[res[i]] = res[i + 1];
+      return out;
+    },
     hdel: async (k, f) => void (await r.hdel(k, f)),
     sadd: async (k, m) => void (await r.sadd(k, m)),
     smembers: (k) => r.smembers(k),

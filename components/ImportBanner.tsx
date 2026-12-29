@@ -10,7 +10,7 @@ const ASKED = "haic-import-asked";
 /** ถามว่าจะนำความคืบหน้าเดิมในเครื่องนี้เข้าบัญชีไหม */
 export function ImportBanner({ userId }: { userId: string }) {
   const router = useRouter();
-  const [old, setOld] = useState<{ lv: number; done: string[] } | null>(null);
+  const [old, setOld] = useState<{ done: string[] } | null>(null);
   const [state, setState] = useState<"ask" | "busy" | "done" | "error">("ask");
   const [n, setN] = useState(0);
 
@@ -19,7 +19,7 @@ export function ImportBanner({ userId }: { userId: string }) {
       if (localStorage.getItem(ASKED)?.split(",").includes(userId)) return;
       const o = JSON.parse(localStorage.getItem(KEY) ?? "null");
       const done = o?.done && typeof o.done === "object" ? Object.keys(o.done).filter((k) => o.done[k]) : [];
-      if (done.length) setOld({ lv: Number(o.lv) || 0, done });
+      if (done.length) setOld({ done });
     } catch {}
   }, [userId]);
 

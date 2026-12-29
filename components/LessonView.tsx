@@ -25,8 +25,9 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
   const setOne = (p: LessonProgress) => setProg((m) => ({ ...m, [lessonId]: p }));
 
   // เปิดบทนี้ = เริ่มเรียน + บทล่าสุด
+  const starting = useRef<Promise<void>>(undefined);
   useEffect(() => {
-    api<{ progress: LessonProgress }>(`/api/lessons/${lessonId}/start`, "POST").then((r) => {
+    starting.current = api<{ progress: LessonProgress }>(`/api/lessons/${lessonId}/start`, "POST").then((r) => {
       if (r.ok && r.progress) setOne(r.progress);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -34,6 +35,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
 
   const toggleDone = async (want = st !== "done") => {
     setDoneSave("saving");
+    await starting.current; // รอให้ "เริ่มเรียน" บันทึกเสร็จก่อน ไม่ให้เขียนทับกัน
     const r = await api<{ progress: LessonProgress }>(`/api/lessons/${lessonId}/done`, "PUT", { done: want });
     if (!r.ok || !r.progress) return setDoneSave("error");
     setOne(r.progress);

@@ -370,3 +370,66 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 16px; }
 }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- หน้าคอร์ส ---------- */
+.section-title a { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.course-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.course-summary { color: var(--text-2); }
+.course-head { padding-bottom: 24px; border-bottom: 1px solid var(--border); max-width: 760px; }
+.course-head h1 { margin-top: 4px; }
+.course-desc { font-size: 18px; margin-top: 10px; }
+.course-dates { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--text-2); font-weight: 600; }
+.course-dates svg { width: 20px; height: 20px; color: var(--primary-text); }
+.course-progress { display: grid; gap: 8px; margin-top: 16px; font-weight: 600; max-width: 480px; }
+.list-title { margin: 28px 0 14px; }
+.lesson-list { display: grid; gap: 12px; }
+.lesson-row { display: grid; grid-template-columns: 220px 1fr auto; align-items: center; gap: 18px; padding: 10px; padding-right: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: var(--text); text-decoration: none; }
+.lesson-row:hover { border-color: var(--primary); }
+.lesson-row-body { display: grid; gap: 4px; }
+.lesson-row-body small { font-size: 16px; color: var(--text-2); }
+.lesson-row-body b { font-size: 19px; line-height: 1.4; }
+.lesson-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; }
+.when { font-size: 16px; color: var(--text-2); }
+.row-arrow { width: 22px; height: 22px; color: var(--primary-text); }
+
+/* ---------- หน้าทีม ---------- */
+.members { display: grid; gap: 12px; }
+.member { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 12px 18px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.member .avatar { width: 48px; height: 48px; font-size: 20px; }
+.member-name { font-weight: 700; font-size: 18px; }
+.member-name .badge { margin-left: 8px; vertical-align: 2px; }
+.member-prog { display: grid; gap: 6px; font-weight: 600; }
+.member-last { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--text-2); font-size: 16px; }
+.member-last b { color: var(--text); font-weight: 600; }
+.privacy { margin-top: 20px; color: var(--text-2); }
+
+/* ---------- หน้าการแข่ง ---------- */
+.comp-about { font-size: 18px; max-width: 42em; }
+.timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 28px 0; }
+.timeline li { padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; border-top: 4px solid var(--primary); }
+.timeline b { display: block; font-size: 20px; color: var(--primary-text); }
+.disclaimer { margin-top: 24px; color: var(--text-2); }
+
+/* ---------- บัญชี ---------- */
+.me-section { padding: 24px 0; border-top: 1px solid var(--border); max-width: 640px; }
+.me-section:first-of-type { border-top: 0; padding-top: 4px; }
+.me-section h2 { margin-bottom: 10px; }
+.me-section p { color: var(--text-2); margin-bottom: 12px; }
+
+@media (max-width: 860px) {
+  .course-grid.wide { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-row { grid-template-columns: 150px 1fr auto; gap: 14px; }
+}
+@media (max-width: 560px) {
+  .lesson-row { grid-template-columns: 112px 1fr; gap: 12px; padding: 8px; align-items: start; }
+  .lesson-row .thumb { border-radius: 8px; }
+  .row-arrow { display: none; }
+  .lesson-row-body b { font-size: 17px; }
+  .member { grid-template-columns: 44px 1fr; padding: 14px; }
+  .member .avatar { width: 44px; height: 44px; }
+  .member-prog, .member-last { grid-column: 1 / -1; }
+  .timeline { grid-template-columns: 1fr; }
+}
+/* ลิงก์ในประโยค ให้กดง่าย (สูง 44px) */
+.tap { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }

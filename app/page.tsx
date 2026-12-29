@@ -5,6 +5,7 @@ import { getProgress } from "@/lib/store";
 import { continueLesson, daysLeft, doneCount, fmtDate, ALL_LESSONS, parseVideo, percent, statusOf, STATUS_LABEL, thumbUrl } from "@/lib/content";
 import { Thumb } from "@/components/Thumb";
 import { ImportBanner } from "@/components/ImportBanner";
+import { CourseCard } from "@/components/CourseCard";
 import { IconPlay } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
@@ -62,32 +63,17 @@ export default async function Home() {
 
       <section className="overall" aria-label="ความคืบหน้ารวม">
         <p className="overall-n">เรียนจบ {done} จาก {ALL_LESSONS.length} บท ({pct}%)</p>
-        <p>พื้นฐาน: {LEVELS[user.level].label} · <Link href="/me">เปลี่ยน</Link></p>
+        <p>พื้นฐาน: {LEVELS[user.level].label} · <Link className="tap" href="/me">เปลี่ยน</Link></p>
         <div className={`bar${pct === 100 ? " is-done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="ความคืบหน้ารวม">
           <span style={{ width: `${pct}%` }} />
         </div>
       </section>
 
-      <div className="section-title"><h2>คอร์สทั้งหมด</h2></div>
+      <div className="section-title"><h2>คอร์สทั้งหมด</h2><Link href="/courses">ดูทั้งหมด</Link></div>
       <ul className="course-grid">
-        {COURSES.map((c) => {
-          const p = percent(prog, c.lessons);
-          return (
-            <li key={c.id}>
-              <Link href={`/courses/${c.id}`} className="course-card">
-                <Thumb src={thumbUrl(c.lessons[0])} label={c.name} practice={!parseVideo(c.lessons[0])} />
-                <div className="course-body">
-                  <h3>{c.name}</h3>
-                  <p className="course-sub">{c.lessons.length} บทเรียน · {c.dates}</p>
-                  <div className="course-prog">
-                    <div className={`bar${p === 100 ? " is-done" : ""}`} aria-hidden="true"><span style={{ width: `${p}%` }} /></div>
-                    <span>{p}%<span className="visually-hidden"> เรียนแล้ว</span></span>
-                  </div>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
+        {COURSES.map((c) => (
+          <li key={c.id}><CourseCard c={c} prog={prog} /></li>
+        ))}
       </ul>
     </>
   );
