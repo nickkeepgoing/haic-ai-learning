@@ -25,7 +25,7 @@ export default async function EnglishPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <header className="page-hero violet">
+      <header className="page-hero">
         <div className="wrap">
           <h1>คอร์สอังกฤษ</h1>
           <p className="lead">คลิปและคอร์สภาษาอังกฤษ {ENGLISH.length} รายการ จัดตามหัวข้อเดียวกับบทเรียนไทย</p>

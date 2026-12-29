@@ -24,12 +24,12 @@ export default async function Home() {
 
   return (
     <>
-      <section className="hero violet">
-        <div className="wrap">
+      <section className="hero">
+        <div className="wrap"><div className="hero-card">
           <div className="hero-main">
             <div>
               <p className="lead">{next ? `${fresh ? "เริ่มบทแรก" : "เรียนต่อ"} ในหัวข้อ ${TOPICS[topicNo(hero.topic) - 1].name}` : `เรียนครบทั้ง ${ALL_LESSONS.length} บทแล้ว`}</p>
-              <h1 className={hero.name.length > 14 && next ? "is-long" : undefined}>{next ? hero.name : "พร้อมลงแข่ง"}</h1>
+              <h1>{next ? hero.name : "พร้อมลงแข่ง"}</h1>
               <p className="lead">{next ? hero.title : "ซ้อมโจทย์เก่าแบบจับเวลาอีกรอบกับทีม"}</p>
               <Link href={`/lessons/${hero.id}`} className="btn btn-primary btn-xl"><IconPlay /> {!next ? "ซ้อมอีกรอบ" : fresh ? "เริ่มเรียน" : "เรียนต่อ"}</Link>
             </div>
@@ -47,7 +47,7 @@ export default async function Home() {
               <span>{days > 0 ? "วันถึงวันคัดเลือก" : "ถึงวันคัดเลือกแล้ว"}<br />{fmtDate(EXAM_DATE + 1)}</span>
             </p>
           </div>
-        </div>
+        </div></div>
       </section>
 
       <div className="wrap"><ImportBanner userId={user.id} /></div>
@@ -75,12 +75,12 @@ export default async function Home() {
             </section>
           );
         return (
-          <section key={t.id} id={t.id} className={`topic${now ? " is-current violet" : i % 2 ? " tint" : ""}`}>
+          <section key={t.id} id={t.id} className={`topic${now ? " is-current" : i % 2 ? " tint" : ""}`}>
             <div className="wrap topic-in">
               <div className="topic-head">
                 <h2><span className="topic-num">{i + 1}</span> {t.name}</h2>
                 <p className="lead">{t.can}</p>
-                <TopicArt id={t.id} tone={now ? "ink" : undefined} />
+                <TopicArt id={t.id} />
               </div>
               <div>
                 <p className="topic-dots">{now && <b>คุณอยู่ที่หัวข้อนี้</b>}<Dots lessons={lessons} prog={prog} now={next?.id} /></p>

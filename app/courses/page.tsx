@@ -13,7 +13,7 @@ export default async function CoursesPage() {
   const prog = await getProgress(user.id);
   return (
     <>
-      <header className="page-hero violet">
+      <header className="page-hero">
         <div className="wrap">
           <h1>ตารางเรียน</h1>
           <p className="lead">{COURSES.length} คอร์ส {ALL_LESSONS.length} บท เรียงตามช่วงเวลาจนถึงวันคัดเลือก</p>

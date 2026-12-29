@@ -11,7 +11,7 @@ export default function CompetitionPage() {
   const nearest = dates.findIndex((d) => d.left >= 0);
   return (
     <>
-      <header className="page-hero violet">
+      <header className="page-hero">
         <div className="wrap">
           <h1>การแข่งขัน HAIC</h1>
           <p className="lead">{COMPETITION.about}</p>
@@ -22,7 +22,7 @@ export default function CompetitionPage() {
         <h2>4 วันสำคัญ</h2>
         <ol className="timeline">
           {dates.map((d, i) => (
-            <li key={d.date} className={i === nearest ? "is-next violet" : d.left < 0 ? "is-past" : undefined}>
+            <li key={d.date} className={i === nearest ? "is-next" : d.left < 0 ? "is-past" : undefined}>
               <i className="time-dot" aria-hidden="true" />
               <span className="time-date">{d.date}</span>
               <span className="time-label">{d.label}</span>

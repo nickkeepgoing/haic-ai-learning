@@ -29,7 +29,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <header className="page-hero course-hero violet">
+      <header className="page-hero course-hero">
         <div className="wrap">
           <div>
             <nav className="crumbs" aria-label="ตำแหน่งหน้า">

@@ -10,6 +10,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { IconSearch } from "@/components/Icons";
 import { COMPETITION, LEVELS } from "@/data/courses";
 import { currentUser } from "@/lib/auth";
+import { avatarUrl } from "@/lib/avatar";
 
 const body = Anuphan({ subsets: ["thai", "latin"], variable: "--font-main", display: "swap" });
 const head = Kanit({ subsets: ["thai", "latin"], weight: ["600", "700"], variable: "--font-head", display: "swap" });
@@ -23,8 +24,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#5b21e6" },
-    { media: "(prefers-color-scheme: dark)", color: "#150c2b" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#15131b" },
   ],
 };
 
@@ -33,6 +34,7 @@ const themeScript = `try{var t=localStorage.getItem('haic-theme');if(t==='dark'|
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser().catch(() => null);
+  const avatar = user ? await avatarUrl(user.id).catch(() => undefined) : undefined;
   return (
     <html lang="th" className={`${body.variable} ${head.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -40,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <a className="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
-        <header className="topbar violet">
+        <header className="topbar">
           <div className="wrap topbar-in">
             <Link href="/" className="brand">
               <span className="brand-dots" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -52,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? (
                 <>
                   <Link href="/search" className="icon-btn search-link" aria-label="ค้นหาบทเรียน"><IconSearch /></Link>
-                  <AccountMenu nick={user.nick} level={LEVELS[user.level].label} />
+                  <AccountMenu nick={user.nick} level={LEVELS[user.level].label} url={avatar} />
                 </>
               ) : <ThemeToggle />}
             </div>
