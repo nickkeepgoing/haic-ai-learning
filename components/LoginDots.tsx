@@ -39,7 +39,7 @@ export function LoginDots({ open }: { open: boolean }) {
       const W = (ink.width = Math.max(1, Math.round(word.width)));
       const H = (ink.height = Math.max(1, Math.round(word.height)));
       const k = ink.getContext("2d", { willReadFrequently: true })!;
-      const font = (px: number) => `700 ${px}px ${getComputedStyle(document.querySelector("h1, h2")!).fontFamily}`;
+      const font = (px: number) => `600 ${px}px ${getComputedStyle(document.querySelector("h1, h2")!).fontFamily}`;
       k.font = font(100);
       const m = k.measureText("HAIC");
       const cap = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
@@ -58,10 +58,10 @@ export function LoginDots({ open }: { open: boolean }) {
       };
       for (let y = step / 2; y < H; y += step)
         for (let x = step / 2; x < W; x += step)
-          if (data[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) homes.push(make(ox + x, oy + y, step * 0.4, homes.length % 7 ? "#fff" : "#c9b5ff"));
+          if (data[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) homes.push(make(ox + x, oy + y, step * 0.4, homes.length % 7 ? "#2f6bff" : "#8b5cf6"));
       // จุดกระจายรอบ ๆ ที่ยังไม่เข้ากลุ่ม
       const loose = Math.min(150, Math.round((w * h) / 9000));
-      for (let i = 0; i < loose; i++) homes.push(make(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2, "#8f62f5"));
+      for (let i = 0; i < loose; i++) homes.push(make(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2, "#8fb0ff"));
       dots = homes;
       wake();
     };
@@ -128,7 +128,7 @@ export function LoginDots({ open }: { open: boolean }) {
     const size = new ResizeObserver(() => alive && build());
     // รอฟอนต์ก่อน ไม่อย่างนั้นจุดจะเรียงตามฟอนต์สำรอง
     const family = getComputedStyle(document.querySelector("h1, h2")!).fontFamily;
-    document.fonts.load(`700 100px ${family}`, "HAIC").catch(() => {}).then(() => alive && size.observe(el));
+    document.fonts.load(`600 100px ${family}`, "HAIC").catch(() => {}).then(() => alive && size.observe(el));
     const root = document.documentElement;
     if (!still) {
       window.addEventListener("pointermove", move);

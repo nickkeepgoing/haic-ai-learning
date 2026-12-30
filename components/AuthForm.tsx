@@ -4,6 +4,7 @@ import { LEVELS, type Level } from "@/data/courses";
 import { api } from "@/lib/client";
 import { LoginDots, OPEN_MS } from "@/components/LoginDots";
 import { PinInput } from "@/components/PinInput";
+import { TopicArt } from "@/components/TopicArt";
 import { IconAlert, IconSpinner } from "@/components/Icons";
 
 type Mode = "login" | "signup";
@@ -64,6 +65,7 @@ export function AuthForm() {
         <h1 className="visually-hidden">HAIC เรียน AI</h1>
         <div className="login-word" data-word aria-hidden="true" />
         <p>เรียน AI ตั้งแต่ Python ตัวแรก จนถึงวันแข่ง</p>
+        <div className="login-tiles" aria-hidden="true"><TopicArt id="python" whole /><TopicArt id="ml" whole /><TopicArt id="deep" whole /><TopicArt id="apply" whole /></div>
       </section>
       <div className="login-panel">
         <div className="tabs" role="tablist" aria-label="เลือกวิธีเข้าใช้" onKeyDown={onTabKey}>

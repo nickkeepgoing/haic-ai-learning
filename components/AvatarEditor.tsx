@@ -84,7 +84,7 @@ export function AvatarEditor({ nick, url }: { nick: string; url?: string }) {
   };
 
   return (
-    <section className="me-section" aria-labelledby="pic-h">
+    <section className="me-section panel" aria-labelledby="pic-h">
       <h2 id="pic-h">รูปโปรไฟล์</h2>
       <p>เพื่อนในทีมเห็นรูปนี้ในหน้าทีม</p>
       {error && <p className="form-error" role="alert"><IconAlert /> {error}</p>}

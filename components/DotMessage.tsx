@@ -1,4 +1,4 @@
-/** หน้าข้อความเต็มจอ (ไม่พบหน้า / ผิดพลาด): จุดที่ยังไม่เข้ากลุ่ม */
+/** หน้าข้อความเต็มจอ (ไม่พบหน้า / ผิดพลาด): จุดข้อมูลที่กระจายอยู่ */
 export function DotMessage({ title, text, children, alert }: { title: string; text: string; children: React.ReactNode; alert?: boolean }) {
   return (
     <section className="message" role={alert ? "alert" : undefined}>

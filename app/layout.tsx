@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Anuphan, Kanit } from "next/font/google";
+import { Anuphan, Prompt } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -13,7 +13,7 @@ import { currentUser } from "@/lib/auth";
 import { avatarUrl } from "@/lib/avatar";
 
 const body = Anuphan({ subsets: ["thai", "latin"], variable: "--font-main", display: "swap" });
-const head = Kanit({ subsets: ["thai", "latin"], weight: ["600", "700"], variable: "--font-head", display: "swap" });
+const head = Prompt({ subsets: ["thai", "latin"], weight: ["500", "600"], variable: "--font-head", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "HAIC เรียน AI", template: "%s · HAIC เรียน AI" },
@@ -24,8 +24,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#15131b" },
+    { media: "(prefers-color-scheme: light)", color: "#dbe8ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1a3d" },
   ],
 };
 
@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <a className="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
         <header className="topbar">
-          <div className="wrap topbar-in">
+          <div className="topbar-in">
             <Link href="/" className="brand">
               <span className="brand-dots" aria-hidden="true"><i /><i /><i /><i /></span>
               <b>HAIC</b> เรียน AI

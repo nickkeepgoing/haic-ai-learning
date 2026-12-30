@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
-import { ALL_LESSONS, courseBy, doneCount, getCourse, isSkippable, statusOf, topicNo, topicsOf } from "@/lib/content";
+import { ALL_LESSONS, courseBy, doneCount, getCourse, isSkippable, statusOf, topicsOf } from "@/lib/content";
 import { CourseArt } from "@/components/CourseCard";
 import { LessonRow } from "@/components/LessonRow";
 import { Progress } from "@/components/Progress";
@@ -47,10 +47,10 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <CourseArt c={course} />
         </div>
       </header>
-      {topicsOf(course).map((t, i) => (
-        <section key={t.id} className={`course-topic${i % 2 ? " tint" : ""}`}>
+      {topicsOf(course).map((t) => (
+        <section key={t.id} className="course-topic">
           <div className="wrap">
-            <h2><span className="topic-num">{topicNo(t.id)}</span> {t.name}</h2>
+            <h2><span className={`topic-num t-${t.id}`} aria-hidden="true" /> {t.name}</h2>
             <p className="lead">{t.can}</p>
             <ol className="rows">
               {lessons.filter((l) => l.topic === t.id).map((l) => <LessonRow key={l.id} l={l} prog={prog} level={user.level} now={!all && l.id === next.id} todo />)}

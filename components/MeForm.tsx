@@ -29,7 +29,7 @@ export function MeForm({ level: initial }: { level: Level }) {
 
   return (
     <div className="me-grid">
-      <section className="me-section" aria-labelledby="lv-h">
+      <section className="me-section panel" aria-labelledby="lv-h">
         <h2 id="lv-h">พื้นฐานของฉัน</h2>
         <p>ใช้แนะนำบทเริ่มต้น บทที่ง่ายกว่าระดับนี้จะขึ้นว่า &ldquo;ข้ามได้&rdquo; เปลี่ยนได้ทุกเมื่อ</p>
         <fieldset className="field">
@@ -46,7 +46,7 @@ export function MeForm({ level: initial }: { level: Level }) {
         <SaveState state={save} onRetry={() => change(wanted)} />
         <p style={{ marginTop: 8 }}>บทที่แนะนำให้เริ่ม: <Link className="tap" href={`/lessons/${start.id}`}>{start.name}</Link></p>
       </section>
-      <section className="me-section" aria-labelledby="out-h">
+      <section className="me-section panel" aria-labelledby="out-h">
         <h2 id="out-h">ออกจากระบบ</h2>
         <p>ความคืบหน้าและโน้ตเก็บไว้ในบัญชี เข้าใหม่จากเครื่องไหนก็ได้ด้วยรหัสทีม ชื่อเล่น และ PIN</p>
         <button className="btn" onClick={() => { setOut(true); logout(); }} disabled={out}>{out ? "กำลังออก…" : "ออกจากระบบ"}</button>

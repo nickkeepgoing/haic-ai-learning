@@ -19,7 +19,7 @@ export default async function CoursesPage() {
           <p className="lead">{COURSES.length} คอร์ส {ALL_LESSONS.length} บท เรียงตามช่วงเวลาจนถึงวันคัดเลือก</p>
         </div>
       </header>
-      <div className="wrap page-body"><ol className="cards">{COURSES.map((c, i) => <CourseCard key={c.id} c={c} no={i + 1} prog={prog} />)}</ol></div>
+      <div className="wrap page-body"><ol className="cards cards-4">{COURSES.map((c, i) => <CourseCard key={c.id} c={c} no={i + 1} prog={prog} />)}</ol></div>
     </>
   );
 }

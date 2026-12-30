@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Level } from "@/data/courses";
 import { englishHref, isSkippable, lengthLabel, statusOf, thumbUrl, type EnglishItem, type FlatLesson, type ProgressMap } from "@/lib/content";
 import { Thumb } from "@/components/Thumb";
+import { Token } from "@/components/Token";
 import { IconCheckCircle, IconExternal } from "@/components/Icons";
 
 /** การ์ดบทเรียน: ภาพคลิป ชื่อบท ผู้สอน และป้ายสถานะที่เป็นคำ */
@@ -11,12 +12,14 @@ export function LessonCard({ l, prog, level, now }: { l: FlatLesson; prog: Progr
     <li>
       <Link href={`/lessons/${l.id}`} className="card">
         <Thumb src={thumbUrl(l)} topic={l.topic} time={lengthLabel(l)} play />
-        <b className="card-name">{l.n}. {l.name}</b>
-        <span className="card-by">{l.by}</span>
-        {s === "done" ? <span className="tag tag-done"><IconCheckCircle /> เรียนจบแล้ว</span>
+        <span className="card-body">
+          <span className="card-title"><Token l={l} p={prog[l.id]} /><b className="card-name">{l.name}</b></span>
+          <span className="card-by">{l.by}</span>
+          {s === "done" ? <span className="tag tag-done"><IconCheckCircle /> เรียนจบแล้ว</span>
           : now ? <span className="tag tag-now">{s === "started" ? "เรียนค้างอยู่" : "เรียนบทนี้ต่อ"}</span>
           : s === "started" ? <span className="tag">กำลังเรียน</span>
           : isSkippable(l, level, prog[l.id]) && <span className="tag">ข้ามได้</span>}
+        </span>
       </Link>
     </li>
   );
@@ -28,10 +31,12 @@ export function EnglishCard({ e }: { e: EnglishItem }) {
   const body = (
     <>
       <Thumb src={e.thumb} topic={e.topic} play={yt} />
-      <b className="card-name" lang={/[ก-๙]/.test(e.title) ? undefined : "en"}>{e.title}</b>
+      <span className="card-body">
+        <b className="card-name" lang={/[ก-๙]/.test(e.title) ? undefined : "en"}>{e.title}</b>
       <span className="card-by">{e.by}</span>
       <span className="card-by">เหมาะกับบท {e.lessons.map((l) => l.name).join(", ")}</span>
       <span className="tag">{yt ? "คลิป YouTube" : <>Coursera{e.long && " คอร์สยาว"} <IconExternal /></>}</span>
+      </span>
     </>
   );
   return (

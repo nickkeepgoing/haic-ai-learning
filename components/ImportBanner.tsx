@@ -47,14 +47,14 @@ export function ImportBanner({ userId }: { userId: string }) {
   if (!old) return null;
   if (state === "done")
     return (
-      <div className="notice" role="status">
+      <div className="notice panel" role="status">
         <IconUpload />
         <p>นำเข้าแล้ว {n} บท</p>
         <div className="notice-actions"><button className="btn" onClick={() => setOld(null)}>ปิด</button></div>
       </div>
     );
   return (
-    <div className={`notice${state === "error" ? " is-error" : ""}`} role="region" aria-label="นำเข้าความคืบหน้าเดิม">
+    <div className={`notice panel${state === "error" ? " is-error" : ""}`} role="region" aria-label="นำเข้าความคืบหน้าเดิม">
       <IconUpload />
       <p>
         {state === "error"

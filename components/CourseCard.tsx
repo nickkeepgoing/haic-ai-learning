@@ -15,10 +15,12 @@ export function CourseCard({ c, no, prog }: { c: Course; no: number; prog: Progr
     <li>
       <Link href={`/courses/${c.id}`} className="card">
         <CourseArt c={c} />
-        <b className="card-name">{no}. {c.name}</b>
-        <span className="card-by">{c.dates} · {c.lessons.length} บท</span>
-        <span className="card-text">{c.summary}</span>
-        <Progress done={doneCount(prog, c.lessons)} total={c.lessons.length} />
+        <span className="card-body">
+          <b className="card-name">{no}. {c.name}</b>
+          <span className="card-by">{c.dates} · {c.lessons.length} บท</span>
+          <span className="card-text">{c.summary}</span>
+          <Progress done={doneCount(prog, c.lessons)} total={c.lessons.length} />
+        </span>
       </Link>
     </li>
   );

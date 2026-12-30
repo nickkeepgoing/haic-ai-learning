@@ -20,7 +20,7 @@ export default async function EnglishPage({ searchParams }: { searchParams: Prom
   const filter = FILTERS.find((f) => f.key === type)?.key ?? "";
   const items = ENGLISH.filter((e) => !filter || e.kind === filter);
   // กรองอยู่: แสดงเฉพาะหัวข้อที่มีรายการ
-  const topics = TOPICS.map((t, i) => ({ ...t, no: i + 1, items: items.filter((e) => e.topic === t.id) })).filter((t) => !filter || t.items.length);
+  const topics = TOPICS.map((t) => ({ ...t, items: items.filter((e) => e.topic === t.id) })).filter((t) => !filter || t.items.length);
 
   return (
     <>
@@ -41,7 +41,7 @@ export default async function EnglishPage({ searchParams }: { searchParams: Prom
         {(!filter || filter === "coursera") && <p className="sub">Coursera: บางคอร์สอาจมีค่าใช้จ่าย ตรวจเงื่อนไขก่อนสมัคร</p>}
         {topics.map((t) => (
           <section key={t.id} className="en-topic" aria-labelledby={`en-${t.id}`}>
-            <h2 id={`en-${t.id}`}>{t.no}. {t.name}</h2>
+            <h2 id={`en-${t.id}`}><span className={`topic-num t-${t.id}`} aria-hidden="true" /> {t.name}</h2>
             {t.items.length ? <ul className="cards">{t.items.map((e) => <EnglishCard key={e.key} e={e} />)}</ul>
               : <p className="sub">หัวข้อนี้ไม่มีคลิป เป็นการลงมือทำโจทย์เก่า <Link href={`/lessons/${lessonsOf(t.id)[0].id}`}>ไปที่บทซ้อมแข่ง</Link></p>}
           </section>

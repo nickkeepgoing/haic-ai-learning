@@ -2,14 +2,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Level } from "@/data/courses";
-import { clipsOf, getLesson, isSkippable, lengthLabel, statusOf, STATUS_LABEL, thumbUrl, type Clip, type LessonProgress, type ProgressMap } from "@/lib/content";
+import { ALL_LESSONS, clipsOf, getLesson, isSkippable, lengthLabel, statusOf, STATUS_LABEL, thumbUrl, type Clip, type LessonProgress, type ProgressMap } from "@/lib/content";
 import { api } from "@/lib/client";
 import { Progress } from "@/components/Progress";
 import { Thumb } from "@/components/Thumb";
+import { Token } from "@/components/Token";
 import { TopicArt } from "@/components/TopicArt";
 import { SaveState, type Save } from "@/components/SaveState";
 import {
-  IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal,
+  IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal,
 } from "@/components/Icons";
 
 type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; prevId?: string; nextId?: string; clipKey?: string };
@@ -62,7 +63,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
       </nav>
 
       <div className="lesson-layout">
-        <div className="lesson-top">
+        <div className="lesson-top panel">
           <div className="player" ref={player}>
             {clip ? (
               <iframe
@@ -77,7 +78,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
           </div>
 
           <div className="lesson-head">
-            <i className={`dot dot-xl is-${st}`} aria-hidden="true" />
+            <Token l={lesson} p={prog[lessonId]} size="xl" />
             <div>
               <h1>{lesson.name}</h1>
               <p className="sub">
@@ -96,7 +97,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
               onClick={() => toggleDone()}
               disabled={doneSave === "saving"}
             >
-              <i className={`dot is-${st === "done" ? "done" : "new"}`} aria-hidden="true" />
+              <IconCheck />
               {st === "done" ? "เรียนจบแล้ว กดเพื่อยกเลิก" : "เรียนจบบทนี้"}
             </button>
             {clip && !clip.main && clips.main && <button type="button" className="btn btn-lg" onClick={() => play(clips.main!)}>กลับไปคลิปหลัก</button>}
@@ -106,7 +107,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
         </div>
 
         <aside className="lesson-side">
-          <section className="task" aria-labelledby="task-h">
+          <section className={`task t-${lesson.topic}`} aria-labelledby="task-h">
             <h2 id="task-h">ลองทำ</h2>
             <p>{lesson.todo}</p>
             {(!clip || clips.links.length > 0) && (
@@ -232,7 +233,7 @@ function Toc({ current, prog, level, done }: { current: string; prog: ProgressMa
     if (matchMedia("(max-width: 980px)").matches) setOpen(false);
   }, []);
   return (
-    <div className="toc">
+    <div className="toc panel">
       <details open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>
           <span>
@@ -242,12 +243,12 @@ function Toc({ current, prog, level, done }: { current: string; prog: ProgressMa
           <IconChevronDown />
         </summary>
         <ol>
-          {course.lessons.map((l) => {
+          {ALL_LESSONS.filter((l) => l.course.id === course.id).map((l) => {
             const s = statusOf(prog[l.id]);
             return (
               <li key={l.id}>
                 <Link href={`/lessons/${l.id}`} className="toc-item" aria-current={l.id === current ? "page" : undefined}>
-                  <i className={`dot is-${s}`} aria-hidden="true" />
+                  <Token l={l} p={prog[l.id]} />
                   <Thumb src={thumbUrl(l)} topic={l.topic} />
                   <span>
                     <b>{l.name}</b>

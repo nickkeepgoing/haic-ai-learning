@@ -22,11 +22,10 @@ export default function CompetitionPage() {
         <h2>4 วันสำคัญ</h2>
         <ol className="timeline">
           {dates.map((d, i) => (
-            <li key={d.date} className={i === nearest ? "is-next" : d.left < 0 ? "is-past" : undefined}>
-              <i className="time-dot" aria-hidden="true" />
+            <li key={d.date} className={`panel${i === nearest ? " is-next" : d.left < 0 ? " is-past" : ""}`}>
+              <span className="time-days">{d.left < 0 ? "ผ่านไปแล้ว" : d.days <= 0 ? "วันนี้" : `อีก ${d.days} วัน`}</span>
               <span className="time-date">{d.date}</span>
               <span className="time-label">{d.label}</span>
-              <span className="time-days">{d.left < 0 ? "ผ่านไปแล้ว" : d.days <= 0 ? "วันนี้" : `อีก ${d.days} วัน`}</span>
             </li>
           ))}
         </ol>

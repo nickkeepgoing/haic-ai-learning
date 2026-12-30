@@ -21,7 +21,7 @@ export default async function MePage() {
           <Progress done={doneCount(prog)} total={ALL_LESSONS.length} />
         </div>
       </header>
-      <div className="wrap page-body">
+      <div className="wrap page-body me-page">
         <AvatarEditor nick={user.nick} url={await avatarUrl(user.id)} />
         <MeForm level={user.level} />
       </div>
