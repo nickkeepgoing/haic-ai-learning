@@ -2,20 +2,21 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Level } from "@/data/courses";
-import { ALL_LESSONS, clipsOf, getLesson, isSkippable, lengthLabel, statusOf, STATUS_LABEL, thumbUrl, type Clip, type LessonProgress, type ProgressMap } from "@/lib/content";
+import { ALL_LESSONS, clipsOf, courseraUrl, fmtMins, getLesson, isSkippable, lengthLabel, statusOf, STATUS_LABEL, thumbUrl, type Clip, type LessonProgress, type ProgressMap, glue } from "@/lib/content";
 import { api } from "@/lib/client";
 import { Progress } from "@/components/Progress";
 import { Thumb } from "@/components/Thumb";
 import { Token } from "@/components/Token";
 import { TopicArt } from "@/components/TopicArt";
 import { SaveState, type Save } from "@/components/SaveState";
+import { useWatchTime } from "@/components/useWatchTime";
 import {
   IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconExternal,
 } from "@/components/Icons";
 
-type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; prevId?: string; nextId?: string; clipKey?: string };
+type Props = { lessonId: string; level: Level; initialProgress: ProgressMap; initialNote: string; initialSecs: number; prevId?: string; nextId?: string; clipKey?: string };
 
-export function LessonView({ lessonId, level, initialProgress, initialNote, prevId, nextId, clipKey }: Props) {
+export function LessonView({ lessonId, level, initialProgress, initialNote, initialSecs, prevId, nextId, clipKey }: Props) {
   const lesson = getLesson(lessonId)!;
   const course = lesson.course;
   const clips = clipsOf(lesson);
@@ -24,6 +25,8 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
   const [clip, setClip] = useState<Clip | null>(asked ?? clips.main);
   const [autoplay, setAutoplay] = useState(false);
   const player = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const secs = useWatchTime(frame, lessonId, clip?.key, initialSecs);
   const [prog, setProg] = useState<ProgressMap>(initialProgress);
   const [doneSave, setDoneSave] = useState<Save>("idle");
   const st = statusOf(prog[lessonId]);
@@ -68,6 +71,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
             {clip ? (
               <iframe
                 key={clip.key}
+                ref={frame}
                 src={`${clip.embed}${autoplay ? "&autoplay=1" : ""}`}
                 title={`วิดีโอ: ${clip.title}`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -80,12 +84,13 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
           <div className="lesson-head">
             <Token l={lesson} p={prog[lessonId]} size="xl" />
             <div>
-              <h1>{lesson.name}</h1>
+              <h1>{glue(lesson.name)}</h1>
               <p className="sub">
-                {[`บทที่ ${lesson.indexInCourse + 1} จาก ${course.lessons.length}`, clip?.by ?? (clip ? undefined : lesson.by), clip && !clip.main ? undefined : lengthLabel(lesson), STATUS_LABEL[st]].filter(Boolean).join(" · ")}
+                {[`บทที่ ${lesson.indexInCourse + 1} จาก ${course.lessons.length}`, clip?.by ?? (clip ? undefined : lesson.by), clip && !clip.main ? undefined : lengthLabel(lesson), STATUS_LABEL[st]].filter(Boolean).map((x, i) => <span key={i} className="nb">{i > 0 && "· "}{x}</span>)}
                 {isSkippable(lesson, level, prog[lessonId]) && " · ข้ามได้ ถ้ามั่นใจแล้ว"}
               </p>
-              <p className="lesson-clip" aria-live="polite">{clip?.title ?? lesson.title}</p>
+              <p className="lesson-clip" aria-live="polite">{glue(clip?.title ?? lesson.title)}</p>
+              {clip && <p className="sub">คุณดูไปแล้ว {fmtMins(Math.floor(secs / 60)) ?? "0 นาที"} เพื่อนในทีมเห็นเวลานี้</p>}
             </div>
           </div>
           <div className="lesson-actions">
@@ -109,7 +114,7 @@ export function LessonView({ lessonId, level, initialProgress, initialNote, prev
         <aside className="lesson-side">
           <section className={`task t-${lesson.topic}`} aria-labelledby="task-h">
             <h2 id="task-h">ลองทำ</h2>
-            <p>{lesson.todo}</p>
+            <p>{glue(lesson.todo)}</p>
             {(!clip || clips.links.length > 0) && (
               <div className="task-links">
                 {!clip && <a className="btn btn-primary" href={lesson.url} target="_blank" rel="noopener noreferrer"><IconExternal /> {lesson.title.replace(/ \(.*\)$/, "")}</a>}
@@ -181,7 +186,7 @@ function ClipTabs({ clips, current, onPlay, lesson }: { clips: ReturnType<typeof
             <ul className="rows">
               {clips.coursera.map((c) => (
                 <li key={c.path}>
-                  <a className="row row-plain" href={`https://www.coursera.org/${c.path}`} target="_blank" rel="noopener noreferrer">
+                  <a className="row row-plain" href={courseraUrl(c.path)} target="_blank" rel="noopener noreferrer">
                     <span className="row-text"><b className="row-name">{c.title}</b><span className="sub">{[c.by, c.long && "คอร์สยาว"].filter(Boolean).join(" · ")}</span></span>
                     <IconExternal /><span className="visually-hidden">(เปิดแท็บใหม่)</span>
                   </a>
@@ -230,7 +235,7 @@ function Toc({ current, prog, level, done }: { current: string; prog: ProgressMa
   const [open, setOpen] = useState(true);
   useEffect(() => {
     // มือถือเริ่มแบบย่อ เพื่อให้เห็นเนื้อหาบทก่อน
-    if (matchMedia("(max-width: 980px)").matches) setOpen(false);
+    if (matchMedia("(max-width: 860px)").matches) setOpen(false);
   }, []);
   return (
     <div className="toc panel">

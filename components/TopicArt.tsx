@@ -95,11 +95,10 @@ function artOf(id: TopicId) {
   return art;
 }
 
-/** whole = เห็นรูปครบเสมอเมื่อกรอบไม่ใช่ 16:10 (ส่วนที่เหลือเป็นสีพื้น) */
-export function TopicArt({ id, whole }: { id: TopicId; whole?: boolean }) {
+export function TopicArt({ id }: { id: TopicId }) {
   const { dots, lines } = artOf(id);
   return (
-    <svg className={`art t-${id}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={`xMidYMid ${whole ? "meet" : "slice"}`} aria-hidden="true">
+    <svg className={`art t-${id}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {lines?.map((l, i) => <line key={i} x1={round(l[0])} y1={round(l[1])} x2={round(l[2])} y2={round(l[3])} />)}
       {dots.map(([x, y, r, k = "a"], i) => <circle key={i} className={`k-${k}`} cx={round(x)} cy={round(y)} r={round(r)} />)}
     </svg>

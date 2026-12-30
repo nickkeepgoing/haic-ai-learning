@@ -1,4 +1,5 @@
 import { COURSES, EXAM_DATE, TOPICS, type Course, type Lesson, type Level, type TopicId } from "@/data/courses";
+import { proofOf, type Watch } from "@/lib/proof";
 
 export type FlatLesson = Lesson & { course: Course; n: number; indexInCourse: number };
 
@@ -14,6 +15,11 @@ export const getCourse = (id: string) => COURSES.find((c) => c.id === id);
 export const topicNo = (id: TopicId) => TOPICS.findIndex((t) => t.id === id) + 1;
 export const lessonsOf = (id: TopicId) => ALL_LESSONS.filter((l) => l.topic === id);
 export const topicsOf = (c: Course) => TOPICS.filter((t) => c.lessons.some((l) => l.topic === t.id));
+
+// คำที่เบราว์เซอร์ชอบตัดกลาง (| คือจุดที่ห้ามขึ้นบรรทัดใหม่) เจอคำใหม่ให้เพิ่มที่นี่
+const COMPOUNDS = ["คำ|ตอบ", "มือ|ใหม่", "บท|เรียน", "ลงมือ|ทำ", "ตาม|เวลา", "ระบบ|แนะนำ", "ครั้ง|แรก", "ค่า|เฉลี่ย", "ผู้|ใช้", "ทั้ง|ทีม", "ตรง|ไหน"].map((w) => [w.replace("|", ""), w.replace("|", "\u2060")]);
+/** ใช้ตอนแสดงข้อความ ไม่ให้คำประสมขาดคนละบรรทัด */
+export const glue = (text: string) => COMPOUNDS.reduce((t, [from, to]) => t.replaceAll(from, to), text);
 
 /* ---------- ค้นหา ---------- */
 /** ให้ค้นด้วยชื่อหัวข้อหรือตัวย่อได้ เช่น "ml" */
@@ -49,8 +55,8 @@ export function parseVideo(l: Lesson): Video | null {
     listId: list,
     thumbId: v ?? l.thumb,
     embed: v
-      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?rel=0`
-      : `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list!)}&rel=0`,
+      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?rel=0&enablejsapi=1`
+      : `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list!)}&rel=0&enablejsapi=1`,
     watch: l.url,
   };
 }
@@ -66,7 +72,8 @@ export const fmtMins = (m?: number) =>
 export const courseBy = (c: Course) => [...new Set(c.lessons.map((l) => l.by))].join(", ");
 
 /* ---------- สถานะบทเรียน ---------- */
-export type LessonProgress = { startedAt?: number; doneAt?: number };
+/** secs = เวลาดูตอนกดเรียนจบ (ไม่มี = กดจบก่อนมีระบบเก็บเวลาดู) */
+export type LessonProgress = { startedAt?: number; doneAt?: number; secs?: number };
 export type ProgressMap = Record<string, LessonProgress>;
 export type Status = "new" | "started" | "done";
 
@@ -111,6 +118,34 @@ export function clipsOf(l: Lesson) {
   return { main, th, en, links, coursera: l.en?.coursera ?? [] };
 }
 
+/* ---------- ดูจริงไหม ---------- */
+export const courseraUrl = (path: string) => `https://www.coursera.org/${path}`;
+
+/** ลิงก์นอกเว็บทั้งหมดของบท */
+export function linksOf(l: Lesson): Links {
+  const c = clipsOf(l);
+  return [
+    { label: l.title, url: l.url },
+    ...[...c.th, ...c.en].filter((x) => !x.main).map((x) => ({ label: x.title, url: x.url })),
+    ...c.links,
+    ...c.coursera.map((x) => ({ label: `Coursera: ${x.title}`, url: courseraUrl(x.path) })),
+  ];
+}
+export const ALL_LINKS = new Set(ALL_LESSONS.flatMap((l) => linksOf(l).map((x) => x.url)));
+
+/** watch = lessonId -> เวลาดู, links = url -> เวลาที่เปิดล่าสุด */
+export type Seen = { watch: Record<string, Watch>; links: Record<string, number> };
+
+/** หลักฐานการเรียนของ 1 บท */
+export function lessonProof(l: Lesson, p: LessonProgress | undefined, seen: Seen) {
+  const opened = linksOf(l).filter((x) => seen.links[x.url]);
+  const isClip = !!parseVideo(l);
+  return {
+    opened,
+    ...proofOf({ isClip, goal: isClip && !l.watch ? l.mins : undefined, secs: seen.watch[l.id]?.secs ?? 0, opened: opened.length, done: !!p?.doneAt, tracked: p?.secs !== undefined }),
+  };
+}
+
 /* ---------- สื่ออังกฤษทั้งเว็บ ---------- */
 export type EnglishItem = { key: string; kind: "youtube" | "coursera"; title: string; by?: string; long?: boolean; url: string; thumb: string | null; topic: TopicId; lessons: { id: string; name: string }[] };
 
@@ -125,7 +160,7 @@ export const ENGLISH: EnglishItem[] = (() => {
       else out.set(key, { ...item, key, topic: l.topic, lessons: [ref] });
     };
     for (const c of en) put(c.key, { kind: "youtube", title: c.title, by: c.by, url: c.url, thumb: c.thumb });
-    for (const c of coursera) put(c.path, { kind: "coursera", title: c.title, by: c.by, long: c.long, url: `https://www.coursera.org/${c.path}`, thumb: null });
+    for (const c of coursera) put(c.path, { kind: "coursera", title: c.title, by: c.by, long: c.long, url: courseraUrl(c.path), thumb: null });
   }
   return [...out.values()];
 })();

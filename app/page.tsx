@@ -1,22 +1,22 @@
 import Link from "next/link";
-import { COURSES, LEVELS, TOPICS } from "@/data/courses";
+import { COURSES, TOPICS } from "@/data/courses";
 import { requirePageUser } from "@/lib/page";
 import { avatarUrl } from "@/lib/avatar";
 import { getProgress, teamSummary } from "@/lib/store";
-import { ALL_LESSONS, continueLesson, ENGLISH, topicNo } from "@/lib/content";
-import { Avatar } from "@/components/Avatar";
+import { ALL_LESSONS, continueLesson, ENGLISH, topicNo, glue } from "@/lib/content";
 import { CourseCard } from "@/components/CourseCard";
 import { HeroStage } from "@/components/HeroStage";
 import { ImportBanner } from "@/components/ImportBanner";
 import { EnglishCard } from "@/components/LessonCard";
 import { LessonGrid } from "@/components/LessonGrid";
-import { IconChevronRight, IconPlay } from "@/components/Icons";
+import { Logo, TOOLS } from "@/components/Logo";
+import { IconPlay } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const user = await requirePageUser();
-  const [prog, team, avatar] = await Promise.all([getProgress(user.id), teamSummary(user), avatarUrl(user.id)]);
+  const [prog, team] = await Promise.all([getProgress(user.id), teamSummary(user)]);
   const mates = await Promise.all(team.filter((m) => !m.isMe).map(async (m) => ({ ...m, url: await avatarUrl(m.id) })));
   const next = continueLesson(prog, user.level, user.lastLesson);
   const fresh = !Object.keys(prog).length;
@@ -30,17 +30,18 @@ export default async function Home() {
       <ImportBanner userId={user.id} />
 
       <div className="hero">
-        <Link href="/me" className="badge"><Avatar nick={user.nick} url={avatar} /> {LEVELS[user.level].label} <IconChevronRight /></Link>
-        <h1>สวัสดี {user.nick}<br />{!next ? <>เรียนครบแล้ว <em>พร้อมลงแข่ง</em></> : <>{fresh ? "เริ่มจาก" : "มาเรียน"} <em>{topic.short}</em> {fresh ? "กัน" : "ต่อ"}</>}</h1>
-        <p className="lead">จบหัวข้อนี้แล้ว คุณจะ{topic.can}</p>
+        <p className="hello">สวัสดี {user.nick} {!next ? `คุณเรียนครบ ${ALL_LESSONS.length} บทแล้ว` : fresh ? "เริ่มจากบทนี้ก่อน" : "บทต่อไปของคุณคือ"}</p>
+        <h1>{next ? glue(hero.name) : "พร้อมลงแข่งแล้ว"}</h1>
+        <p className="lead">จบหัวข้อ {topic.short} แล้ว คุณจะ{glue(topic.can)}</p>
         <div className="hero-go">
           <Link href={`/lessons/${hero.id}`} className="btn btn-primary btn-xl"><IconPlay /> {!next ? "ซ้อมอีกรอบ" : fresh ? "เริ่มเรียน" : "เรียนต่อ"}</Link>
           <a href="#all-h" className="btn btn-xl">ดูบทเรียนทั้งหมด</a>
         </div>
         <HeroStage hero={hero} prog={prog} mates={mates} />
+        <p className="tools"><span>เครื่องมือที่จะได้ใช้</span>{TOOLS.map((t) => <Logo key={t} id={t} label />)}</p>
       </div>
 
-      <section className="sheet" aria-labelledby="plan-h">
+      <section aria-labelledby="plan-h">
         <div className="head">
           <h2 id="plan-h">{COURSES.length} คอร์ส เรียงตามเวลาจนถึงวันคัดเลือก</h2>
         </div>

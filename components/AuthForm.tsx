@@ -4,7 +4,7 @@ import { LEVELS, type Level } from "@/data/courses";
 import { api } from "@/lib/client";
 import { LoginDots, OPEN_MS } from "@/components/LoginDots";
 import { PinInput } from "@/components/PinInput";
-import { TopicArt } from "@/components/TopicArt";
+import { Logo, TOOLS } from "@/components/Logo";
 import { IconAlert, IconSpinner } from "@/components/Icons";
 
 type Mode = "login" | "signup";
@@ -65,7 +65,7 @@ export function AuthForm() {
         <h1 className="visually-hidden">HAIC เรียน AI</h1>
         <div className="login-word" data-word aria-hidden="true" />
         <p>เรียน AI ตั้งแต่ Python ตัวแรก จนถึงวันแข่ง</p>
-        <div className="login-tiles" aria-hidden="true"><TopicArt id="python" whole /><TopicArt id="ml" whole /><TopicArt id="deep" whole /><TopicArt id="apply" whole /></div>
+        <div className="login-tiles" aria-hidden="true">{TOOLS.map((t) => <Logo key={t} id={t} />)}</div>
       </section>
       <div className="login-panel">
         <div className="tabs" role="tablist" aria-label="เลือกวิธีเข้าใช้" onKeyDown={onTabKey}>
@@ -119,7 +119,7 @@ export function AuthForm() {
             {login ? "เข้าสู่ระบบ" : "สมัครและเริ่มเรียน"}
           </button>
         </form>
-        <p className="login-foot">เก็บเฉพาะชื่อเล่นและความคืบหน้า ไม่เก็บอีเมล</p>
+        <p className="login-foot">เก็บชื่อเล่น ความคืบหน้า เวลาดูคลิป และลิงก์ที่เปิด ให้เพื่อนในทีมเห็น ไม่เก็บอีเมล</p>
       </div>
     </div>
   );

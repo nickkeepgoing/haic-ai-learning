@@ -27,7 +27,7 @@ export default async function EnglishPage({ searchParams }: { searchParams: Prom
       <header className="page-hero">
         <div className="wrap">
           <h1>คอร์สอังกฤษ</h1>
-          <p className="lead">คลิปและคอร์สภาษาอังกฤษ {ENGLISH.length} รายการ จัดตามหัวข้อเดียวกับบทเรียนไทย</p>
+          <p className="lead">คลิปและคอร์สภาษาอังกฤษ {ENGLISH.length} รายการ จัดตามหัวข้อเดียวกับ<span className="nb">บทเรียน</span>ไทย</p>
           <nav className="chips" aria-label="กรองประเภท">
             {FILTERS.map((f) => (
               <Link key={f.key} href={f.key ? `/english?type=${f.key}` : "/english"} scroll={false} aria-current={filter === f.key ? "true" : undefined}>

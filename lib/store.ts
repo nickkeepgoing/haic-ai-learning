@@ -1,13 +1,16 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getUser, type User } from "@/lib/auth";
-import { ALL_LESSONS, LESSON_IDS, percent, type LessonProgress, type ProgressMap } from "@/lib/content";
+import { ALL_LESSONS, LESSON_IDS, percent, type LessonProgress, type ProgressMap, type Seen } from "@/lib/content";
+import { addWatch, type Watch } from "@/lib/proof";
 import type { Level } from "@/data/courses";
 
 /*
  * ข้อมูลที่เก็บต่อคน (ทุกฟังก์ชันรับ userId ที่ได้จาก session เท่านั้น)
  *   prog:{id}  = hash  lessonId -> {"startedAt":..,"doneAt":..}
  *   notes:{id} = hash  lessonId -> ข้อความโน้ต (ส่วนตัว ไม่แสดงให้ทีม)
+ *   watch:{id} = hash  lessonId -> {"secs":เวลาที่คลิปเล่นจริง,"at":..} (ทีมเห็น)
+ *   links:{id} = hash  url -> เวลาที่เปิดล่าสุด (ทีมเห็น)
  */
 export const NOTE_MAX = 5000;
 
@@ -47,10 +50,35 @@ export async function setDone(userId: string, lessonId: string, done: boolean) {
   if (done) {
     p.startedAt ??= now;
     p.doneAt = now;
+    p.secs = (await getWatch(userId, lessonId))?.secs ?? 0;
   } else delete p.doneAt;
   await db().hset(`prog:${userId}`, { [lessonId]: JSON.stringify(p) });
   await touch(userId, lessonId);
   return p;
+}
+
+/* ---------- ดูจริงไหม ---------- */
+async function getWatch(userId: string, lessonId: string): Promise<Watch | undefined> {
+  const v = await db().hget(`watch:${userId}`, lessonId);
+  return v ? JSON.parse(v) : undefined;
+}
+export async function addWatched(userId: string, lessonId: string, secs: number) {
+  const w = addWatch(await getWatch(userId, lessonId), secs, Date.now());
+  await db().hset(`watch:${userId}`, { [lessonId]: JSON.stringify(w) });
+  await touch(userId, lessonId);
+  return w.secs;
+}
+export async function markOpened(userId: string, url: string) {
+  const now = String(Date.now());
+  await db().hset(`links:${userId}`, { [url]: now });
+  await db().hset(`user:${userId}`, { lastActive: now });
+}
+export async function getSeen(userId: string): Promise<Seen> {
+  const [watch, links] = await Promise.all([db().hgetall(`watch:${userId}`), db().hgetall(`links:${userId}`)]);
+  return {
+    watch: Object.fromEntries(Object.entries(watch).map(([k, v]) => [k, JSON.parse(v) as Watch])),
+    links: Object.fromEntries(Object.entries(links).map(([k, v]) => [k, Number(v)])),
+  };
 }
 
 export async function getNotes(userId: string): Promise<Record<string, string>> {

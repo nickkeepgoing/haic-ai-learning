@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { COURSES, EXAM_DATE } from "@/data/courses";
-import { ALL_LESSONS, daysLeft, doneCount, fmtDate, getLesson, lengthLabel, percent, thumbUrl, type FlatLesson, type ProgressMap } from "@/lib/content";
+import { ALL_LESSONS, daysLeft, doneCount, fmtDate, getLesson, lengthLabel, percent, thumbUrl, type FlatLesson, type ProgressMap, glue } from "@/lib/content";
 import { Avatar } from "@/components/Avatar";
+import { CodeWindow } from "@/components/CodeWindow";
 import { Thumb } from "@/components/Thumb";
-import { Token } from "@/components/Token";
 
 export type Mate = { id: string; nick: string; url?: string; done: number; lastLesson?: string };
 
 const R = 38;
 const ROUND = 2 * Math.PI * R;
 
-/** การ์ดลอยบนหน้าแรก: บทต่อไปอยู่กลาง ล้อมด้วยวันแข่ง ความคืบหน้า และเพื่อนในทีม (ข้อมูลจริงทั้งหมด) */
+/** การ์ดลอยบนหน้าแรก: โค้ดและคลิปของบทต่อไปอยู่กลาง ล้อมด้วยวันแข่ง ความคืบหน้า และเพื่อนในทีม (ข้อมูลจริงทั้งหมด) */
 export function HeroStage({ hero, prog, mates }: { hero: FlatLesson; prog: ProgressMap; mates: Mate[] }) {
   const days = daysLeft();
   const done = doneCount(prog);
@@ -41,10 +41,10 @@ export function HeroStage({ hero, prog, mates }: { hero: FlatLesson; prog: Progr
       </div>
 
       <Link href={`/lessons/${hero.id}`} className="stage-main panel">
-        <Thumb src={thumbUrl(hero)} topic={hero.topic} time={lengthLabel(hero)} play eager big />
-        <span className="stage-title">
-          <Token l={hero} p={prog[hero.id]} size="xl" />
-          <span><b>{hero.name}</b><span className="sub">{hero.title}</span></span>
+        <CodeWindow topic={hero.topic} run />
+        <span className="stage-clip">
+          <Thumb src={thumbUrl(hero)} topic={hero.topic} play eager />
+          <span><b>{glue(hero.title)}</b><small>บทที่ {hero.n} · {hero.by} · {lengthLabel(hero)}</small></span>
         </span>
       </Link>
 
@@ -72,13 +72,6 @@ export function HeroStage({ hero, prog, mates }: { hero: FlatLesson; prog: Progr
           ) : <p className="sub">ส่งรหัสทีมให้เพื่อน แล้วชื่อจะขึ้นตรงนี้</p>}
         </section>
       </div>
-
-      {mates.slice(0, 2).map((m, i) => (
-        <span key={m.id} className={`cursor cursor-${i + 1}`} aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3 3l7 18 3-8 8-3z" strokeLinejoin="round" /></svg>
-          <span>{m.nick}</span>
-        </span>
-      ))}
     </div>
   );
 }

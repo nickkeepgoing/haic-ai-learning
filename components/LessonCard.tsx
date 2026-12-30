@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Level } from "@/data/courses";
-import { englishHref, isSkippable, lengthLabel, statusOf, thumbUrl, type EnglishItem, type FlatLesson, type ProgressMap } from "@/lib/content";
+import { englishHref, isSkippable, lengthLabel, statusOf, thumbUrl, type EnglishItem, type FlatLesson, type ProgressMap, glue } from "@/lib/content";
 import { Thumb } from "@/components/Thumb";
 import { Token } from "@/components/Token";
 import { IconCheckCircle, IconExternal } from "@/components/Icons";
@@ -13,7 +13,7 @@ export function LessonCard({ l, prog, level, now }: { l: FlatLesson; prog: Progr
       <Link href={`/lessons/${l.id}`} className="card">
         <Thumb src={thumbUrl(l)} topic={l.topic} time={lengthLabel(l)} play />
         <span className="card-body">
-          <span className="card-title"><Token l={l} p={prog[l.id]} /><b className="card-name">{l.name}</b></span>
+          <span className="card-title"><Token l={l} p={prog[l.id]} /><b className="card-name">{glue(l.name)}</b></span>
           <span className="card-by">{l.by}</span>
           {s === "done" ? <span className="tag tag-done"><IconCheckCircle /> เรียนจบแล้ว</span>
           : now ? <span className="tag tag-now">{s === "started" ? "เรียนค้างอยู่" : "เรียนบทนี้ต่อ"}</span>

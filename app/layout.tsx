@@ -6,11 +6,13 @@ import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccountMenu } from "@/components/AccountMenu";
+import { LinkLog } from "@/components/LinkLog";
 import { SearchBox } from "@/components/SearchBox";
 import { IconSearch } from "@/components/Icons";
 import { COMPETITION, LEVELS } from "@/data/courses";
 import { currentUser } from "@/lib/auth";
 import { avatarUrl } from "@/lib/avatar";
+import { ALL_LINKS } from "@/lib/content";
 
 const body = Anuphan({ subsets: ["thai", "latin"], variable: "--font-main", display: "swap" });
 const head = Prompt({ subsets: ["thai", "latin"], weight: ["500", "600"], variable: "--font-head", display: "swap" });
@@ -31,6 +33,8 @@ export const viewport: Viewport = {
 
 // ตั้งธีมก่อนหน้าแสดงผล เพื่อไม่ให้กะพริบ
 const themeScript = `try{var t=localStorage.getItem('haic-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}`;
+
+const LINKS = [...ALL_LINKS];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser().catch(() => null);
@@ -73,6 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </footer>
         {user && <Nav variant="bottom" />}
+        {user && <LinkLog urls={LINKS} />}
       </body>
     </html>
   );

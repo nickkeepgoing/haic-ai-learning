@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ALL_LESSONS, getLesson } from "@/lib/content";
 import { requirePageUser } from "@/lib/page";
-import { getNote, getProgress } from "@/lib/store";
+import { getNote, getProgress, getSeen } from "@/lib/store";
 import { LessonView } from "@/components/LessonView";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
   const lesson = getLesson(id);
   if (!lesson) notFound();
   const user = await requirePageUser();
-  const [prog, note] = await Promise.all([getProgress(user.id), getNote(user.id, id)]);
+  const [prog, note, seen] = await Promise.all([getProgress(user.id), getNote(user.id, id), getSeen(user.id)]);
   const i = ALL_LESSONS.findIndex((l) => l.id === id);
   return (
     <LessonView
@@ -27,6 +27,7 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
       level={user.level}
       initialProgress={prog}
       initialNote={note}
+      initialSecs={seen.watch[id]?.secs ?? 0}
       prevId={ALL_LESSONS[i - 1]?.id}
       clipKey={typeof clip === "string" ? clip : undefined}
       nextId={ALL_LESSONS[i + 1]?.id}

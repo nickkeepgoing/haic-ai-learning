@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { requirePageUser } from "@/lib/page";
 import { getProgress } from "@/lib/store";
-import { ALL_LESSONS, courseBy, doneCount, getCourse, isSkippable, statusOf, topicsOf } from "@/lib/content";
-import { CourseArt } from "@/components/CourseCard";
+import { ALL_LESSONS, courseBy, doneCount, getCourse, isSkippable, statusOf, topicsOf, glue } from "@/lib/content";
+import { CodeWindow } from "@/components/CodeWindow";
 import { LessonRow } from "@/components/LessonRow";
 import { Progress } from "@/components/Progress";
 import { IconChevronRight, IconPlay } from "@/components/Icons";
@@ -38,20 +38,20 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <span aria-current="page">{course.dates}</span>
             </nav>
             <h1>{course.name}</h1>
-            <p className="lead">{course.summary}</p>
+            <p className="lead">{glue(course.summary)}</p>
             <div className="course-go">
               <Link className="btn btn-primary btn-xl" href={`/lessons/${next.id}`}><IconPlay /> {all ? "ทบทวนอีกครั้ง" : started ? "เรียนต่อ" : "เริ่มเรียน"}</Link>
               <Progress done={done} total={lessons.length} />
             </div>
           </div>
-          <CourseArt c={course} />
+          <CodeWindow topic={topicsOf(course)[0].id} run />
         </div>
       </header>
       {topicsOf(course).map((t) => (
         <section key={t.id} className="course-topic">
           <div className="wrap">
             <h2><span className={`topic-num t-${t.id}`} aria-hidden="true" /> {t.name}</h2>
-            <p className="lead">{t.can}</p>
+            <p className="lead">{glue(t.can)}</p>
             <ol className="rows">
               {lessons.filter((l) => l.topic === t.id).map((l) => <LessonRow key={l.id} l={l} prog={prog} level={user.level} now={!all && l.id === next.id} todo />)}
             </ol>
